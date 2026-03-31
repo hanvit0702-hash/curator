@@ -1,0 +1,2727 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Curator v8.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0ede8;--s0:#faf9f7;--s1:#f4f2ee;--s2:#ece9e3;--s3:#e0ddd6;
+  --line:#d6d2c9;--line2:rgba(0,0,0,.06);
+  --ink:#1e1c18;--ink2:#5a5548;--ink3:#9a9389;
+  --accent:#4a6fa5;--acc-lt:#eaeff8;--acc-bd:rgba(74,111,165,.2);
+  --sage:#5a8a6e;--sage-lt:#eaf3ed;--sage-bd:rgba(90,138,110,.2);
+  --amber:#a07840;--amb-lt:#f5f0e6;
+  --rose:#9b4d52;--rose-lt:#f7eeee;
+  --cook:#7a4fa0;--cook-lt:#f0eaf8;--cook-bd:rgba(122,79,160,.2);
+  --max-w:680px;--hdr:52px;--r:14px;--r-md:10px;--r-sm:7px;--r-xs:5px;
+  --sh-xs:0 1px 3px rgba(30,28,24,.07);--sh-sm:0 2px 8px rgba(30,28,24,.08);
+  --sh-md:0 4px 16px rgba(30,28,24,.09);--sh-lg:0 8px 32px rgba(30,28,24,.11);
+  --sh-sheet:0 -4px 24px rgba(30,28,24,.12);
+}
+html,body{height:100%;font-family:'DM Sans',-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--s3);border-radius:3px}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:var(--max-w);margin:0 auto;background:var(--bg)}
+.hdr{flex-shrink:0;height:var(--hdr);background:var(--s0);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 12px;gap:8px;box-shadow:var(--sh-xs);z-index:40}
+.brand{display:flex;align-items:center;gap:8px;flex:1}
+.brand-logo{width:32px;height:32px;border-radius:9px;flex-shrink:0;background:linear-gradient(135deg,var(--accent),var(--sage));display:grid;place-items:center;font-size:15px;box-shadow:0 2px 6px rgba(74,111,165,.25)}
+.brand-name{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.brand-tag{font-size:10px;color:var(--ink3);border:1px solid var(--line);padding:1px 6px;border-radius:99px;background:var(--s1)}
+.hdr-btns{display:flex;gap:5px;flex-shrink:0}
+.chat{flex-shrink:0;height:120px;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:9px;background:var(--s0);border-top:1px solid var(--line)}
+.chat-input-row{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--s0);border-top:1px solid var(--line2)}
+.chat-input{flex:1;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:13px;font-family:inherit;background:var(--s1);color:var(--ink);outline:none}
+.chat-input:focus{border-color:var(--accent);background:#fff}
+.chat-send{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;display:grid;place-items:center;color:#fff;font-size:16px}
+.msg{display:flex;gap:7px;align-items:flex-end;animation:msgIn .18s ease both}
+.msg.me{flex-direction:row-reverse}
+@keyframes msgIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.av{width:26px;height:26px;border-radius:8px;flex-shrink:0;display:grid;place-items:center;font-size:10px;font-weight:800}
+.msg.ai .av{background:linear-gradient(135deg,var(--accent),var(--sage));color:#fff}
+.msg.me .av{background:var(--s3);color:var(--ink2)}
+.msg.sys .av{background:linear-gradient(135deg,var(--sage),#3d7055);color:#fff}
+.bubble{max-width:78%;padding:8px 12px;border-radius:13px;font-size:13px;line-height:1.6;white-space:pre-wrap;border:1px solid var(--line2)}
+.msg.ai .bubble{background:var(--s0);border-bottom-left-radius:4px;box-shadow:var(--sh-xs)}
+.msg.me .bubble{background:var(--accent);color:#f0f4ff;border-color:transparent;border-bottom-right-radius:4px}
+.msg.sys .bubble{background:var(--sage-lt);border-color:var(--sage-bd);border-bottom-left-radius:4px;color:var(--sage);font-weight:600}
+.thinking{display:flex;gap:4px;padding:3px 0}
+.thinking span{width:5px;height:5px;border-radius:50%;background:var(--ink3);animation:bob .8s ease infinite}
+.thinking span:nth-child(2){animation-delay:.14s}.thinking span:nth-child(3){animation-delay:.28s}
+@keyframes bob{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.tcursor{display:inline-block;width:2px;height:12px;background:var(--accent);margin-left:1px;vertical-align:middle;animation:blink .6s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.choice-panel{flex:1;min-height:0;background:var(--s0);border-bottom:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto;z-index:30}
+/* 모드 선택 */
+.mode-area{display:flex;flex-direction:column;padding:12px 12px 10px;gap:8px}
+.mode-title{font-size:17px;font-weight:900;letter-spacing:-.3px;text-align:center}
+.mode-sub{font-size:12px;color:var(--ink3);text-align:center;margin-top:-2px;margin-bottom:2px}
+/* 컨셉 박스 */
+.concept-box{background:linear-gradient(135deg,var(--acc-lt),var(--sage-lt));border:1.5px solid var(--acc-bd);border-radius:var(--r-md);padding:11px 13px}
+.concept-headline{font-size:12px;font-weight:900;color:var(--accent);margin-bottom:4px;letter-spacing:-.2px}
+.concept-desc{font-size:11px;color:var(--ink2);line-height:1.65}
+.concept-desc strong{color:var(--ink);font-weight:800}
+/* 데모 면책 */
+.demo-notice{font-size:10px;color:var(--ink3);text-align:center;padding:6px 0 0;border-top:1px solid var(--line2)}
+/* 프리셋 */
+.preset-section{background:var(--amb-lt);border:1px solid rgba(160,120,64,.2);border-radius:var(--r-md);padding:9px 11px}
+.preset-label{font-size:10px;font-weight:800;color:var(--amber);margin-bottom:7px}
+.preset-list{display:flex;flex-direction:column;gap:5px}
+.preset-btn{display:flex;align-items:center;gap:8px;background:var(--s0);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;cursor:pointer;font-family:inherit;text-align:left;transition:all .12s;font-size:12px}
+.preset-btn:hover{background:var(--acc-lt);border-color:var(--acc-bd)}
+.preset-ico{font-size:16px;flex-shrink:0}
+.preset-info{flex:1;min-width:0}
+.preset-name{font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preset-meta{font-size:10px;color:var(--ink3);margin-top:1px}
+.preset-run{font-size:10px;color:var(--accent);font-weight:700;flex-shrink:0}
+.mode-card{display:flex;align-items:center;gap:12px;background:var(--s1);border:1.5px solid var(--line);border-radius:var(--r-md);padding:13px 14px;cursor:pointer;font-family:inherit;text-align:left;transition:all .14s;box-shadow:var(--sh-xs)}
+.mode-card:hover{box-shadow:var(--sh-md);transform:translateY(-1px)}
+.mode-card.delivery:hover{border-color:var(--acc-bd);background:var(--acc-lt)}
+.mode-card.cook:hover{border-color:var(--cook-bd);background:var(--cook-lt)}
+.mode-card.dineout:hover{border-color:var(--sage-bd);background:var(--sage-lt)}
+.mode-ico{font-size:22px;flex-shrink:0;width:30px;text-align:center}
+.mode-name{font-size:14px;font-weight:800;margin-bottom:1px}
+.mode-desc{font-size:11px;color:var(--ink2)}
+.mode-arr{font-size:13px;color:var(--ink3);margin-left:auto}
+/* 의도 바 */
+.intent-bar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px 12px;border-bottom:1px solid var(--line2);background:var(--s1);min-height:36px}
+.ib-lbl{font-size:9px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.7px;flex-shrink:0}
+.ib-empty{font-size:11px;color:var(--ink3);font-style:italic}
+.ib-missing{margin-left:auto;display:flex;gap:4px;flex-shrink:0}
+.ib-warn-pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:#fff0f0;color:#e53;border:1px solid #fcc}
+.ib-chip{display:inline-flex;align-items:center;gap:2px;border-radius:99px;padding:2px 9px 2px 7px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;transition:opacity .1s,transform .1s;animation:chipIn .16s ease both}
+.ib-chip:hover{opacity:.75;transform:scale(.95)}
+@keyframes chipIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.d0{background:var(--acc-lt);border:1px solid var(--acc-bd);color:var(--accent)}
+.d1{background:#f0eaf8;border:1px solid rgba(130,90,170,.18);color:#7a4fa0}
+.d2{background:var(--sage-lt);border:1px solid var(--sage-bd);color:var(--sage)}
+.d3{background:var(--amb-lt);border:1px solid rgba(160,120,64,.18);color:var(--amber)}
+.d4{background:var(--rose-lt);border:1px solid rgba(155,77,82,.18);color:var(--rose)}
+.chip-critical{background:var(--acc-lt)!important;border:1.5px solid var(--accent)!important;color:var(--accent)!important}
+.chip-action{opacity:.6;font-style:italic;cursor:default!important}
+/* 깊이 바 */
+.depth-row{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:5px 12px;border-bottom:1px solid var(--line2);background:var(--s0)}
+.dn{display:flex;align-items:center;gap:2px;padding:2px 6px;border-radius:99px;font-size:10px;color:var(--ink3)}
+.dn.done{color:var(--sage);background:var(--sage-lt);cursor:pointer;border:1px solid var(--sage-bd)}
+.dn.done:hover{opacity:.75;text-decoration:underline}
+.dn.now{color:var(--accent);background:var(--acc-lt);font-weight:700}
+.dn-edit{font-size:9px;margin-left:1px;opacity:.7}
+.dn-dot{width:4px;height:4px;border-radius:50%;background:currentColor;flex-shrink:0}.dn-arr{font-size:9px;color:var(--ink3)}
+/* 질문 */
+.q-row{padding:9px 12px 7px;border-bottom:1px solid var(--line2)}
+.q-badge{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.qb0{background:var(--acc-lt);color:var(--accent);border:1px solid var(--acc-bd)}
+.qb1{background:#f0eaf8;color:#7a4fa0;border:1px solid rgba(130,90,170,.18)}
+.qb2{background:var(--sage-lt);color:var(--sage);border:1px solid var(--sage-bd)}
+.qb3{background:var(--amb-lt);color:var(--amber);border:1px solid rgba(160,120,64,.18)}
+.qb4{background:var(--rose-lt);color:var(--rose);border:1px solid rgba(155,77,82,.18)}
+.q-text{font-size:14px;font-weight:700;color:var(--ink);line-height:1.4}
+/* 선택지 */
+.opts-wrap{padding:7px 10px;overflow-y:auto;max-height:190px;border-bottom:1px solid var(--line2)}
+.opts{display:flex;flex-direction:column;gap:4px}
+.opt{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:var(--r-sm);background:var(--s1);border:1.5px solid var(--line);cursor:pointer;font-family:inherit;text-align:left;transition:all .11s;animation:optIn .15s ease both;position:relative;overflow:hidden}
+.opt::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;opacity:0;transition:opacity .11s;border-radius:3px 0 0 3px}
+.ol0::before{background:var(--accent)}.ol1::before{background:#7a4fa0}.ol2::before{background:var(--sage)}.ol3::before{background:var(--amber)}.ol4::before{background:var(--rose)}
+.opt:hover{background:var(--s2);border-color:var(--acc-bd)}.opt:hover::before{opacity:1}.opt:active{transform:scale(.97)}
+.opt-any{background:linear-gradient(135deg,var(--sage-lt),var(--acc-lt));border-color:var(--sage-bd)}
+@keyframes optIn{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:none}}
+.opt-ico{font-size:17px;flex-shrink:0;width:24px;text-align:center}
+.opt-bd{flex:1}.opt-title{font-size:13px;font-weight:700;color:var(--ink)}.opt-desc{font-size:11px;color:var(--ink2);margin-top:1px}
+.opt-arr{font-size:11px;color:var(--ink3);transition:transform .11s}.opt:hover .opt-arr{transform:translateX(2px);color:var(--accent)}
+/* anytime */
+.anytime-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:var(--s0);flex-shrink:0}
+.at-info{font-size:11px;color:var(--ink3)}
+/* 재료 선택 */
+.ing-scroll{flex:1;overflow-y:auto;padding:8px 12px}
+.ing-section{margin-bottom:10px}
+.ing-cat-lbl{font-size:9px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px}
+.ing-cat-sub{font-size:10px;color:var(--ink3);margin-bottom:6px;font-style:italic;}
+.ing-chips{display:flex;flex-wrap:wrap;gap:5px}
+.ing-chip{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:600;background:var(--s1);border:1.5px solid var(--line);cursor:pointer;font-family:inherit;transition:all .12s}
+.ing-chip:hover{border-color:var(--cook-bd);background:var(--cook-lt)}
+.ing-chip.on{background:var(--cook-lt);border-color:var(--cook-bd);color:var(--cook);font-weight:700}
+.ing-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--s0)}
+.ing-footer{flex-shrink:0;border-top:1px solid var(--line2);background:var(--s0)}
+.ing-shop-row{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line2);background:var(--s1)}
+.ing-shop-lbl{font-size:11px;font-weight:700;color:var(--ink2);flex-shrink:0}
+.ing-shop-btns{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+.ing-shop-btn{font-size:11px;padding:4px 10px;color:var(--ink2)}
+.ing-hint{font-size:11px;color:var(--ink3);flex:1}.ing-cnt{font-weight:700;color:var(--cook)}
+/* Bottom Sheet */
+.bsheet{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:var(--max-w);bottom:0;z-index:60;background:var(--s0);border-radius:var(--r) var(--r) 0 0;box-shadow:var(--sh-sheet);transition:height .28s cubic-bezier(.4,0,.2,1);overflow:hidden;display:none;flex-direction:column}
+.bsheet.open{display:flex}
+.bsheet-handle-row{flex-shrink:0;padding:10px 0 6px;display:flex;justify-content:center;align-items:center;gap:10px;border-bottom:1px solid var(--line2);cursor:pointer;background:var(--s0)}
+.bsheet-handle{width:36px;height:4px;border-radius:2px;background:var(--s3)}
+.bsheet-hdr-txt{font-size:12px;font-weight:700;color:var(--ink2)}
+.bsheet-toggle{font-size:11px;color:var(--ink3);border:1px solid var(--line);background:var(--s1);padding:3px 10px;border-radius:99px;cursor:pointer;font-family:inherit;transition:all .1s}
+.bsheet-toggle:hover{background:var(--s2)}
+.bsheet-body{flex:1;overflow-y:auto;padding:8px 10px 16px}
+.bsheet-tabs{display:flex;gap:4px;padding:0 10px 8px;flex-shrink:0}
+.bstab{flex:1;padding:7px 0;border-radius:var(--r-sm);font-size:12px;font-weight:700;text-align:center;border:1.5px solid var(--line);background:var(--s1);cursor:pointer;color:var(--ink2);font-family:inherit;transition:all .12s}
+.bstab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.bsheet-action-bar{flex-shrink:0;display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line2);background:var(--s0)}
+/* 의도 트레이 — bsheet 안에서 확정 의도 표시 + 수정 버튼 */
+.bsheet-intent-tray{flex-shrink:0;display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--acc-lt);border-bottom:1px solid var(--acc-bd);flex-wrap:wrap}
+.bit-label{font-size:10px;font-weight:800;color:var(--accent);flex-shrink:0;white-space:nowrap}
+.bit-chips{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0}
+.bit-chip{font-size:10px;padding:2px 8px;border-radius:99px;background:var(--accent);color:#fff;font-weight:700;white-space:nowrap}
+.bit-edit-btn{flex-shrink:0;font-size:10px;padding:3px 9px;border-radius:99px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font-family:inherit;font-weight:700;white-space:nowrap;transition:all .12s}
+.bit-edit-btn:hover{background:var(--accent);color:#fff}
+/* 추천 카드 */
+.rec{background:var(--s0);border:1.5px solid var(--line);border-radius:var(--r-md);padding:11px 13px;margin-bottom:7px;transition:border-color .12s;animation:slideUp .2s ease both}
+.rec:hover{border-color:var(--acc-bd)}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rec-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.rec-rank{font-size:10px;color:var(--ink3);font-weight:700;margin-bottom:1px}
+.rec-name{font-size:17px;font-weight:800;letter-spacing:-.3px}
+.rec-budget{font-size:11px;color:var(--ink2);font-weight:600}
+.rec-reason{font-size:11px;color:var(--ink2);margin-top:5px;line-height:1.5}
+.rec-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.rtag{font-size:10px;padding:2px 8px;border-radius:99px}
+.rtag.hit{background:var(--sage-lt);border:1px solid var(--sage-bd);color:var(--sage)}
+.rtag.miss{background:var(--s2);border:1px solid var(--line2);color:var(--ink3)}
+.score-wrap{margin-top:8px;padding:8px 10px;background:var(--s1);border-radius:var(--r-xs);border:1px solid var(--line2)}
+.score-hdr{display:flex;justify-content:space-between;margin-bottom:5px;font-size:10px}
+.score-lbl{color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.score-total{color:var(--accent);font-weight:800}
+.score-row{display:flex;align-items:center;gap:6px;font-size:10px;margin-bottom:2px}
+.score-key{width:36px;color:var(--ink3);flex-shrink:0}
+.score-bar{flex:1;height:3px;background:var(--s3);border-radius:2px;overflow:hidden}
+.score-fill{height:100%;border-radius:2px;transition:width .4s ease}
+.score-fill.bonus{background:var(--accent)}
+.score-pts{width:22px;text-align:right;font-size:10px}
+.score-pts.bonus{color:var(--accent);font-weight:700}.score-pts.miss{color:var(--ink3)}
+.rec-btns{display:flex;gap:6px;margin-top:9px}
+.relax-notice{padding:7px 12px;border-radius:var(--r-sm);background:var(--amb-lt);border:1px solid rgba(160,120,64,.2);font-size:11px;color:var(--amber);font-weight:600;margin-bottom:8px}
+/* 외식 가게 카드 */
+.dine-store{background:var(--s0);border:1.5px solid var(--line);border-radius:var(--r-md);padding:12px 13px;margin-bottom:8px;animation:slideUp .2s ease both;transition:border-color .12s}
+.dine-store:hover{border-color:var(--sage-bd)}
+.dine-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:5px}
+.dine-name{font-size:15px;font-weight:800}
+.dine-badge{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:700;flex-shrink:0}
+.badge-near{background:var(--sage-lt);color:var(--sage);border:1px solid var(--sage-bd)}
+.badge-best{background:var(--acc-lt);color:var(--accent);border:1px solid var(--acc-bd)}
+.dine-desc{font-size:11px;color:var(--ink2);line-height:1.5;margin-bottom:7px}
+.dine-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:7px}
+.dine-stat{font-size:11px;color:var(--ink2)}.dine-stat strong{color:var(--ink);font-weight:700}
+.dine-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:9px}
+.dine-tag{font-size:10px;padding:2px 8px;border-radius:99px;background:var(--acc-lt);border:1px solid var(--acc-bd);color:var(--accent);font-weight:600}
+/* 외식 상세 */
+.det-name{font-size:17px;font-weight:900;letter-spacing:-.3px;margin-bottom:4px}
+.det-sub{font-size:12px;color:var(--ink3);margin-bottom:12px}
+.info-block{background:var(--s1);border:1px solid var(--line2);border-radius:var(--r-sm);padding:11px 13px;margin-bottom:10px}
+.info-row{display:flex;gap:8px;font-size:12px;margin-bottom:5px;line-height:1.5}
+.info-row:last-child{margin-bottom:0}
+.info-key{color:var(--ink3);font-weight:700;min-width:52px;flex-shrink:0}
+.map-btns{display:flex;flex-direction:column;gap:6px}
+.map-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:var(--r-sm);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;border:none;transition:all .12s}
+.map-btn.naver{background:#03c75a;color:#fff}.map-btn.naver:hover{background:#02a84d}
+.map-btn.tmap{background:#1a4dbf;color:#fff}.map-btn.tmap:hover{background:#1540a8}
+.map-note{font-size:10px;color:var(--ink3);text-align:center;margin-top:6px}
+/* 레시피 카드 */
+.recipe{background:var(--s0);border:1.5px solid var(--line);border-radius:var(--r-md);padding:13px;margin-bottom:8px;animation:slideUp .2s ease both}
+.recipe-hdr{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.recipe-ico{font-size:28px}.recipe-title{font-size:16px;font-weight:800;letter-spacing:-.3px}
+.recipe-meta{font-size:11px;color:var(--ink2);margin-top:2px}
+.recipe-sec{font-size:9px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;margin-top:10px}
+.recipe-ings{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+.ring{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600}
+.ring.have{background:var(--sage-lt);color:var(--sage);border:1px solid var(--sage-bd)}
+.ring.need{background:var(--rose-lt);color:var(--rose);border:1px solid rgba(155,77,82,.2)}
+.ring.opt{background:var(--s1);color:var(--ink3);border:1px solid var(--line2)}
+.recipe-miss{font-size:11px;color:var(--rose);font-weight:600;margin-top:3px}
+.recipe-steps{display:flex;flex-direction:column;gap:7px;margin-top:2px}
+.rstep{display:flex;gap:8px;align-items:flex-start}
+.rstep-num{width:20px;height:20px;border-radius:6px;flex-shrink:0;background:var(--acc-lt);color:var(--accent);font-size:10px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+.rstep-txt{font-size:12px;line-height:1.6}
+.recipe-tip{margin-top:10px;padding:8px 11px;border-radius:var(--r-sm);background:var(--amb-lt);border:1px solid rgba(160,120,64,.18);font-size:11px;color:var(--amber);line-height:1.55}
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);background:var(--s0);color:var(--ink2);padding:6px 12px;border-radius:var(--r-sm);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .11s;white-space:nowrap}
+.btn:hover{background:var(--s2);color:var(--ink)}.btn:active{transform:scale(.95)}
+.btn-accent{background:var(--acc-lt);border-color:var(--acc-bd);color:var(--accent)}.btn-accent:hover{background:rgba(74,111,165,.15)}
+.btn-sage{background:var(--sage-lt);border-color:var(--sage-bd);color:var(--sage)}
+.btn-amber{background:var(--amb-lt);border-color:rgba(160,120,64,.2);color:var(--amber)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn-primary:hover{background:#3d5e8a}
+.btn-cook{background:var(--cook-lt);border-color:var(--cook-bd);color:var(--cook)}
+.btn-sm{padding:4px 9px;font-size:11px}
+/* 드롭다운 */
+.more-wrap{position:relative}
+.more-menu{position:absolute;right:0;top:calc(100% + 5px);background:var(--s0);border:1.5px solid var(--line);border-radius:var(--r-md);padding:5px;min-width:165px;z-index:200;box-shadow:var(--sh-lg);animation:menuIn .13s ease both;display:none}
+@keyframes menuIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.more-item{display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 11px;border:none;background:transparent;color:var(--ink);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;border-radius:var(--r-xs);text-align:left;transition:background .1s}
+.more-item:hover{background:var(--s1)}
+.more-badge{font-size:9px;padding:1px 6px;border-radius:99px;background:var(--acc-lt);border:1px solid var(--acc-bd);color:var(--accent);font-weight:700}
+.more-div{height:1px;background:var(--line);margin:4px 0}
+/* 오버레이 */
+.overlay{position:fixed;inset:0;z-index:150;background:rgba(30,28,24,.35);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.overlay.hidden{display:none}
+.sheet{width:100%;max-width:var(--max-w);background:var(--s0);border-radius:var(--r) var(--r) 0 0;max-height:86vh;display:flex;flex-direction:column;box-shadow:var(--sh-lg);animation:sheetUp .2s ease}
+@keyframes sheetUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.sheet-hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid var(--line);flex-shrink:0}
+.sheet-title{font-size:15px;font-weight:800}
+.sheet-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:7px}
+.hist-item{background:var(--s1);border:1.5px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;display:flex;align-items:center;gap:9px}
+.hist-ico{font-size:18px;flex-shrink:0}.hist-name{font-size:13px;font-weight:700}.hist-meta{font-size:10px;color:var(--ink3);margin-top:2px}
+.sheet-empty{font-size:13px;color:var(--ink3);padding:6px 4px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(6px);background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:8px 18px;border-radius:99px;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;z-index:500;white-space:nowrap}
+/* 중간선택 변경 다이얼로그 */
+.jump-dialog{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:800;display:flex;align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.jump-box{width:100%;max-width:var(--max-w);background:var(--s0);border-radius:var(--r) var(--r) 0 0;padding:20px 16px 24px;box-shadow:var(--sh-lg);animation:slideUp .22s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.jump-title{font-size:15px;font-weight:900;margin-bottom:4px}
+.jump-sub{font-size:11px;color:var(--ink3);margin-bottom:10px;line-height:1.5;word-break:break-all}
+.jump-q{font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:10px}
+.jump-btns{display:flex;flex-direction:column;gap:7px;margin-bottom:8px}
+.jump-btn-keep{background:var(--sage);border-color:var(--sage);color:#fff;padding:12px;justify-content:center;font-size:13px;font-weight:800}
+.jump-btn-keep:hover{background:#4a7a5e}
+.jump-btn-reset{background:var(--acc-lt);border-color:var(--acc-bd);color:var(--accent);padding:12px;justify-content:center;font-size:13px;font-weight:800}
+.jump-btn-reset:hover{background:var(--accent);color:#fff}
+.jump-cancel{width:100%;background:none;border:none;font-size:12px;color:var(--ink3);cursor:pointer;padding:6px;font-family:inherit}
+.jump-conflict-warn{font-size:11px;color:var(--rose);background:var(--rose-lt);border:1px solid rgba(155,77,82,.2);border-radius:var(--r-sm);padding:7px 10px;margin-bottom:8px;line-height:1.5}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div class="brand">
+      <div class="brand-logo">&#127869;</div>
+      <span class="brand-name">Curator</span>
+      <span class="brand-tag">v8.0</span>
+    </div>
+    <div class="hdr-btns">
+      <button class="btn btn-sm" id="btnBack">&#8592; 뒤로</button>
+      <button class="btn btn-sm" id="btnReset">&#8634;</button>
+      <div class="more-wrap">
+        <button class="btn btn-sm" id="btnMore" aria-haspopup="true" aria-expanded="false">&#8943;</button>
+        <div class="more-menu" id="moreMenu">
+          <button class="more-item" id="moreToHist">&#128203; 결정 기록 <span class="more-badge">베타</span></button>
+          <div class="more-div"></div>
+          <button class="more-item" id="moreClose" style="color:var(--ink3);font-weight:400">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="choice-panel" id="choicePanel">
+    <div id="landingArea">
+      <div class="mode-area">
+        <div class="mode-title">오늘 뭐 하지? ✨</div>
+        <div class="mode-sub" style="margin-top:2px;margin-bottom:12px">원하는 걸 골라주세요 — 큐레이터가 결정을 도와드려요</div>
+        <button class="mode-card delivery" id="landingEat" style="border:2px solid var(--accent)">
+          <span class="mode-ico">🍽️</span>
+          <div><div class="mode-name">뭐 먹지?</div><div class="mode-desc">배달·외식·집밥 — 지금 바로 결정</div></div>
+          <span class="mode-arr" style="color:var(--accent);font-weight:800">›</span>
+        </button>
+        <button class="mode-card" id="landingPlay" disabled style="opacity:.45;cursor:not-allowed;background:var(--s1)">
+          <span class="mode-ico">🎮</span>
+          <div><div class="mode-name">뭐 하고 놀지?</div><div class="mode-desc" style="color:var(--ink3)">준비 중</div></div>
+          <span style="font-size:11px;color:var(--ink3);margin-left:auto;white-space:nowrap">Coming soon</span>
+        </button>
+        <button class="mode-card" id="landingWear" disabled style="opacity:.45;cursor:not-allowed;background:var(--s1)">
+          <span class="mode-ico">👗</span>
+          <div><div class="mode-name">뭐 입지?</div><div class="mode-desc" style="color:var(--ink3)">준비 중</div></div>
+          <span style="font-size:11px;color:var(--ink3);margin-left:auto;white-space:nowrap">Coming soon</span>
+        </button>
+        <button class="mode-card" id="landingGo" disabled style="opacity:.45;cursor:not-allowed;background:var(--s1)">
+          <span class="mode-ico">✈️</span>
+          <div><div class="mode-name">어디 가지?</div><div class="mode-desc" style="color:var(--ink3)">준비 중</div></div>
+          <span style="font-size:11px;color:var(--ink3);margin-left:auto;white-space:nowrap">Coming soon</span>
+        </button>
+        <button class="mode-card" id="landingListen" disabled style="opacity:.45;cursor:not-allowed;background:var(--s1)">
+          <span class="mode-ico">🎵</span>
+          <div><div class="mode-name">뭐 듣지?</div><div class="mode-desc" style="color:var(--ink3)">준비 중</div></div>
+          <span style="font-size:11px;color:var(--ink3);margin-left:auto;white-space:nowrap">Coming soon</span>
+        </button>
+        <button class="mode-card" id="landingWatch" disabled style="opacity:.45;cursor:not-allowed;background:var(--s1)">
+          <span class="mode-ico">🎬</span>
+          <div><div class="mode-name">뭐 보지?</div><div class="mode-desc" style="color:var(--ink3)">준비 중</div></div>
+          <span style="font-size:11px;color:var(--ink3);margin-left:auto;white-space:nowrap">Coming soon</span>
+        </button>
+      </div>
+      <div class="demo-notice">⚠ 현재 데모 데이터 사용 중 — 실제 서비스에서는 각 도메인 API로 대체됩니다</div>
+    </div>
+    <div id="modeArea" style="display:none">
+      <div class="mode-area">
+        <div class="mode-title">뭐 먹지? 🍽️</div>
+        <div class="concept-box">
+          <div class="concept-headline">의도를 좁혀 결정까지 — Curator</div>
+          <div class="concept-desc">"배고파"에서 시작해 <strong>배달·요리·외식</strong> 중 하나를 선택하면,<br>단계별 질문으로 의도를 확정하고 <strong>바로 행동</strong>까지 연결합니다.<br>기존 AI처럼 대화하지 않습니다. <strong>선택으로 결정합니다.</strong></div>
+        </div>
+        <div class="mode-sub" style="margin-top:2px">어떻게 드실지 골라주세요</div>
+        <!-- 시간의 자산화 현황 -->
+        <div id="assetBar" style="display:none;background:linear-gradient(135deg,#eaf3ed,#eaeff8);border:1px solid var(--sage-bd);border-radius:10px;padding:10px 12px;margin-bottom:10px">
+          <div style="font-size:10px;font-weight:800;color:var(--sage);margin-bottom:6px">⏱ 시간의 자산화</div>
+          <div id="assetSummary" style="font-size:12px;color:var(--ink2);line-height:1.8"></div>
+        </div>
+        <button class="mode-card delivery" id="modeDelivery">
+          <span class="mode-ico">&#128757;</span>
+          <div><div class="mode-name">배달</div><div class="mode-desc">앱으로 시켜먹기 — 배달 가능 메뉴 추천</div></div>
+          <span class="mode-arr">&#8250;</span>
+        </button>
+        <button class="mode-card cook" id="modeCook">
+          <span class="mode-ico">&#127859;</span>
+          <div><div class="mode-name">집에서 해먹기</div><div class="mode-desc">냉장고 재료로 만들 수 있는 요리 추천</div></div>
+          <span class="mode-arr">&#8250;</span>
+        </button>
+        <button class="mode-card dineout" id="modeDineout">
+          <span class="mode-ico">&#128694;</span>
+          <div><div class="mode-name">외식</div><div class="mode-desc">나가서 먹기 — 거리·맛집 기반 가게 추천</div></div>
+          <span class="mode-arr">&#8250;</span>
+        </button>
+        <!-- 프리셋: 모드 카드 아래에 위치 — 카드가 항상 먼저 보임 -->
+        <div class="preset-section" id="presetSection" style="display:none">
+          <div class="preset-label">⚡ 자주 하던 패턴으로 바로 시작</div>
+          <div class="preset-list" id="presetList"></div>
+        </div>
+      </div>
+      <div class="demo-notice">⚠ 현재 데모 데이터 사용 중 — 실제 서비스에서는 배달앱·지도·리뷰 API로 대체됩니다</div>
+    </div>
+    <div id="ingArea" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+      <div class="intent-bar" id="ingIntentBar"><span class="ib-lbl">재료</span><span class="ib-empty">아래서 재료를 골라주세요</span></div>
+      <div class="depth-row" id="ingDepthRow"></div>
+      <div class="ing-scroll" id="ingSections"></div>
+      <div class="ing-footer">
+        <div class="ing-shop-row">
+          <div class="ing-shop-lbl">🛒 식자재 쇼핑</div>
+          <div class="ing-shop-btns">
+            <button class="btn ing-shop-btn demo-link" data-app="쿠팡 로켓프레시">📦 쿠팡</button>
+            <button class="btn ing-shop-btn demo-link" data-app="마켓컬리">🌿 컬리</button>
+            <button class="btn ing-shop-btn demo-link" data-app="네이버 지도 마트">📍 근처 마트</button>
+          </div>
+        </div>
+        <div class="ing-bar">
+          <span class="ing-hint"><span class="ing-cnt" id="ingCnt">0</span>가지 선택됨</span>
+          <button class="btn btn-cook btn-sm" id="ingConfirm">이 재료로 추천받기 →</button>
+        </div>
+      </div>
+    </div>
+    <div id="flowArea" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+      <div class="intent-bar" id="intentBar"><span class="ib-lbl">의도</span><span class="ib-empty">선택하면 여기에 쌓여요</span></div>
+      <div style="font-size:9px;color:var(--accent);padding:2px 12px;background:var(--acc-lt);border-bottom:1px solid var(--acc-bd);font-weight:700" id="intentHint" style="display:none">✎ 단계 바나 칩을 누르면 해당 단계로 돌아가 수정할 수 있어요</div>
+      <div class="depth-row" id="depthRow"></div>
+      <div class="q-row" id="qRow" style="display:none">
+        <div class="q-badge qb0" id="qBadge">선택</div>
+        <div class="q-text" id="qText" style="flex:1"></div>
+        <button id="btnRefreshOpts" title="선택지 새로 보기" style="flex-shrink:0;background:none;border:1px solid var(--line);border-radius:99px;padding:3px 9px;font-size:12px;cursor:pointer;color:var(--ink3);margin-left:6px;white-space:nowrap">🔄 새로고침</button>
+      </div>
+      <div class="opts-wrap" id="optsWrap" style="display:none">
+        <div class="opts" id="opts"></div>
+      </div>
+      <div class="anytime-bar" id="anytimeBar" style="display:none">
+        <span class="at-info" id="atInfo"></span>
+        <button class="btn btn-amber btn-sm" id="btnAny">✦ 지금 바로 추천</button>
+      </div>
+    </div>
+  </div>
+  <!-- 채팅 메시지 + 입력창 — 하단 고정 -->
+  <div class="chat" id="chat">
+    <div class="msg ai"><div class="av">AI</div><div class="bubble">안녕하세요! 오늘 뭐 할지 같이 결정해볼까요? 👇</div></div>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chatInput" type="text" placeholder="직접 입력할 수도 있어요..." autocomplete="off">
+    <button class="chat-send" id="chatSend">›</button>
+  </div>
+</div>
+<div class="bsheet" id="bsheet" role="dialog" aria-modal="true" aria-label="추천 결과">
+  <div class="bsheet-handle-row" id="bsheetToggle" tabindex="0" role="button">
+    <div class="bsheet-handle"></div>
+    <span class="bsheet-hdr-txt" id="bsheetTitle">추천 결과</span>
+    <button class="bsheet-toggle" id="bsheetBtn" aria-expanded="false">펼치기 ↑</button>
+  </div>
+  <!-- 의도 트레이: 결과 화면에서도 항상 보임 + 클릭해서 수정 가능 -->
+  <div class="bsheet-intent-tray" id="bsheetIntentTray" style="display:none">
+    <div class="bit-label">확정된 의도</div>
+    <div class="bit-chips" id="bitChips"></div>
+    <button class="bit-edit-btn" id="bitEditBtn">✎ 수정하기</button>
+  </div>
+  <div class="bsheet-tabs" id="bsheetTabs" style="display:none">
+    <button class="bstab active" id="tabMenu" role="tab" aria-selected="true">&#127836; 추천</button>
+    <button class="bstab" id="tabStore" role="tab" aria-selected="false">&#128205; 상세</button>
+  </div>
+  <div class="bsheet-body" id="bsheetBody"></div>
+  <div class="bsheet-action-bar">
+    <button class="btn btn-accent btn-sm" id="bsBtnSave">&#9889; 의도 저장</button>
+    <button class="btn btn-sm" id="bsBtnShuffle">&#128256; 다시 뽑기</button>
+  </div>
+</div>
+<div class="overlay hidden" id="histOverlay">
+  <div class="sheet">
+    <div class="sheet-hdr"><span class="sheet-title">&#128203; 결정 기록</span><button class="btn btn-sm" id="histClose">✕</button></div>
+    <div class="sheet-body" id="histBody"></div>
+  </div>
+</div>
+<div class="jump-dialog" id="jumpDialog" style="display:none">
+  <div class="jump-box">
+    <div class="jump-title">⚠ 중간 선택 변경</div>
+    <div class="jump-sub" id="jumpDialogDesc"></div>
+    <div class="jump-conflict-warn" id="jumpConflictWarn" style="display:none"></div>
+    <div class="jump-q">이후 선택을 어떻게 할까요?</div>
+    <div class="jump-btns">
+      <button class="btn jump-btn-keep" id="jumpKeep">✓ 이후 선택 유지</button>
+      <button class="btn jump-btn-reset" id="jumpReset">↺ 이후부터 다시 선택</button>
+    </div>
+    <button class="jump-cancel" id="jumpCancel">취소</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════ */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+let _toastT=null;
+function showToast(msg,dur=2400){
+  const t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(_toastT);_toastT=setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+/* ── 오디오 ── */
+let _ac=null;
+function ga(){
+  if(!_ac)_ac=new(window.AudioContext||window.webkitAudioContext)();
+  if(_ac.state==='suspended')_ac.resume().catch(()=>{});
+  return _ac;
+}
+function playSelect(type){
+  try{
+    const ctx=ga();
+    if(type==='choice'){
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.type='sine';o.frequency.setValueAtTime(440,ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(550,ctx.currentTime+.08);
+      g.gain.setValueAtTime(.14,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.2);
+      o.start();o.stop(ctx.currentTime+.2);
+    }else if(type==='done'){
+      [523,659].forEach((f,i)=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.value=f;
+        const t=ctx.currentTime+i*.11;
+        g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);
+        o.start(t);o.stop(t+.22);
+      });
+    }else if(type==='decide'){
+      [523,659,784].forEach((f,i)=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.value=f;
+        const t=ctx.currentTime+i*.09;
+        g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
+        o.start(t);o.stop(t+.18);
+      });
+    }
+  }catch(e){}
+}
+
+/* ── 채팅 typewriter ── */
+async function typeMsg(role,text,speed=24){
+  const row=document.createElement('div');row.className='msg '+role;
+  const av=document.createElement('div');av.className='av';
+  av.textContent=role==='me'?'나':role==='sys'?'✓':'AI';
+  const b=document.createElement('div');b.className='bubble';
+  row.appendChild(av);row.appendChild(b);
+  $('chat').appendChild(row);
+  $('chat').scrollTop=$('chat').scrollHeight;
+  if(role==='me'){
+    const cur=document.createElement('span');cur.className='tcursor';b.appendChild(cur);
+    let tick=0,rafId=null;
+    const sc=()=>{if(!rafId)rafId=requestAnimationFrame(()=>{$('chat').scrollTop=$('chat').scrollHeight;rafId=null;});};
+    for(const ch of text){
+      b.insertBefore(document.createTextNode(ch),cur);
+      if((tick++%6)===0)sc();
+      await sleep(speed);
+    }
+    sc();await new Promise(r=>requestAnimationFrame(r));cur.remove();
+  }else{
+    const th=document.createElement('div');th.className='thinking';
+    th.innerHTML='<span></span><span></span><span></span>';b.appendChild(th);
+    $('chat').scrollTop=$('chat').scrollHeight;await sleep(450);
+    b.innerHTML='';b.textContent=text;
+  }
+  $('chat').scrollTop=$('chat').scrollHeight;
+}
+
+/* ══════════════════════════════════════════
+   시간대 자동 감지
+══════════════════════════════════════════ */
+function getTimeSlot(){
+  const h=new Date().getHours();
+  if(h>=5 &&h<10) return{id:'morning', label:'아침',  emoji:'🌅'};
+  if(h>=10&&h<14) return{id:'lunch',   label:'점심',  emoji:'☀️'};
+  if(h>=14&&h<17) return{id:'snack',   label:'오후',  emoji:'🍵'};
+  if(h>=17&&h<21) return{id:'dinner',  label:'저녁',  emoji:'🌆'};
+  return                {id:'late',    label:'야식',  emoji:'🌙'};
+}
+
+const TIME_MSG={
+  morning:'아침이군요! 가볍게 먹는 게 좋을 것 같아요.',
+  lunch:  '점심 시간! 든든하게 먹어볼까요?',
+  snack:  '오후 시간이에요. 간단하게 먹을까요?',
+  dinner: '저녁이군요! 오늘 하루 수고했어요.',
+  late:   '야식 시간이네요 🌙 늦었으니 가볍게?',
+};
+
+/* ══════════════════════════════════════════
+   프리셋 — 결정 기록 기반 패턴 추출
+══════════════════════════════════════════ */
+const MODE_ICO={delivery:'🛵',cook:'🍳',dineout:'🚶'};
+const MODE_KR ={delivery:'배달',cook:'요리',dineout:'외식'};
+
+function buildPresets(){
+  const log=loadLog();if(log.length<2)return[];
+  /* 최근 20개 기록에서 mode별 빈도 집계 */
+  const freq={};
+  log.slice(0,20).forEach(l=>{
+    const key=(l.mode||'delivery')+'::'+l.name;
+    freq[key]=(freq[key]||{count:0,entry:l});
+    freq[key].count++;
+  });
+  return Object.values(freq)
+    .sort((a,b)=>b.count-a.count)
+    .slice(0,3)
+    .map(({count,entry})=>({
+      mode:entry.mode||'delivery',
+      name:entry.name,
+      count,
+      cat:entry.cat,
+    }));
+}
+
+function renderPresets(){
+  const presets=buildPresets();
+  if(!presets.length){$('presetSection').style.display='none';return;}
+  $('presetSection').style.display='block';
+  const list=$('presetList');list.innerHTML='';
+  presets.forEach(p=>{
+    const btn=document.createElement('button');btn.className='preset-btn';
+    btn.innerHTML=`<span class="preset-ico">${MODE_ICO[p.mode]||'🍴'}</span>`
+      +`<span class="preset-info"><span class="preset-name">${esc(p.name)}</span>`
+      +`<span class="preset-meta">${MODE_KR[p.mode]||p.mode} · ${p.count}번 선택</span></span>`
+      +`<span class="preset-run">바로 시작 ›</span>`;
+    btn.addEventListener('click',()=>{
+      playSelect('choice');
+      runPreset(p);
+    });
+    list.appendChild(btn);
+  });
+}
+
+function renderAssetBar(){
+  const log=loadLog();
+  const bar=$('assetBar');
+  const summary=$('assetSummary');
+  if(!log.length){bar.style.display='none';return;}
+
+  bar.style.display='block';
+  const total=log.length;
+
+  /* 가장 많이 선택한 메뉴 */
+  const countMap={};
+  log.forEach(l=>{countMap[l.name]=(countMap[l.name]||0)+1;});
+  const topName=Object.entries(countMap).sort((a,b)=>b[1]-a[1])[0];
+
+  /* 최근 선택 */
+  const recent=log[0];
+  const recentDate=new Date(recent.when);
+  const dayAgo=Math.floor((Date.now()-recentDate.getTime())/(1000*60*60*24));
+  const whenStr=dayAgo===0?'오늘':dayAgo===1?'어제':dayAgo+'일 전';
+
+  let html=`<div>📊 지금까지 <strong>${total}번</strong> 결정했어요</div>`;
+  if(topName&&topName[1]>=2){
+    html+=`<div>⭐ 자주 선택: <strong>${esc(topName[0])}</strong> (${topName[1]}번)</div>`;
+  }
+  html+=`<div>🕐 마지막 결정: <strong>${esc(recent.name)}</strong> · ${whenStr}</div>`;
+
+  summary.innerHTML=html;
+}
+
+function runPreset(p){
+  guardBusy('preset',async()=>{
+    appMode=p.mode;
+    const ts=getTimeSlot();
+    const preMsg=`"${p.name}" 패턴으로 바로 시작할게요! ${ts.emoji} ${ts.label} 추천입니다.`;
+    await typeMsg('ai',preMsg);
+
+    if(p.mode==='delivery'){
+      curFlow=DELIVERY_FLOW;
+      /* cat 슬롯 미리 주입해서 추천 바로 */
+      if(p.cat){session.slots.cat=p.cat;}
+      showPanel('flow');renderIntentBar();
+      showNode(curFlow.entry);
+    }else if(p.mode==='dineout'){
+      curFlow=DINEOUT_FLOW;
+      if(p.cat){session.slots.cat=p.cat;}
+      showPanel('flow');renderIntentBar();
+      showNode(curFlow.entry);
+    }else{
+      await typeMsg('ai','이번엔 어떤 재료가 있는지 골라주세요 🍳');
+      buildIngPicker();showPanel('ing');renderCookDepth(0);
+    }
+  });
+}
+
+/* ══════════════════════════════════════════
+   STORAGE
+══════════════════════════════════════════ */
+const K_LOG='cur8_log';
+function loadLog(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(K_LOG));
+    if(!raw)return[];
+    const data=Array.isArray(raw)?raw:(raw.data||[]);
+    return data.filter(l=>l&&l.name&&l.when);
+  }catch{return[];}
+}
+function saveLog(arr){
+  try{localStorage.setItem(K_LOG,JSON.stringify({v:1,data:arr.slice(0,200)}));}catch(e){}
+}
+
+/* ══════════════════════════════════════════
+   DATA — 배달 메뉴 DB
+══════════════════════════════════════════ */
+const BUDGET_RANK={value:0,normal:1,premium:2};
+const BUDGET_KR={value:'1~2만원',normal:'2~3만원',premium:'3만원+'};
+const SLOT_KR={
+  cat:  {noodle:'면',meat:'고기',rice:'밥',seafood:'해물',veg:'가벼움'},
+  style:{soup:'국물',dry:'볶음/구이'},
+  spice:{none:'순한맛',mild:'약간매운',hot:'매운'},
+  oil:  {light:'담백',rich:'진한'},
+  temp: {hot:'따뜻',cold:'차갑게'},
+  people:{solo:'혼밥',duo:'2인',group:'3인+'},
+  budget:{value:'1~2만원',normal:'2~3만원',premium:'3만원+'},
+};
+const MENU_REASON={
+  '라멘':'진한 국물과 쫄깃한 면. 피곤할 때 최고.',
+  '돈코츠 라멘':'크리미한 뼈 국물. 순하고 진하게.',
+  '얼큰 칼국수':'칼칼한 국물로 속이 확 풀림.',
+  '잔치국수':'담백하고 가볍게. 집밥 느낌.',
+  '쌀국수':'담백하고 속 편함. 언제나 무난.',
+  '우동':'부드럽고 따뜻하게. 안정적인 한 끼.',
+  '짬뽕':'칼칼한 해물 국물. 스트레스 해소에 제격.',
+  '냉면':'시원하고 청량한 여름 국물면.',
+  '비빔국수':'새콤달콤. 더울 때 딱.',
+  '짜장면':'기분 전환+가성비의 정석.',
+  '파스타(크림)':'진하고 풍부한 크림 소스.',
+  '파스타(토마토)':'상큼하고 깔끔한 토마토 베이스.',
+  '삼겹살':'확실한 만족감. 여럿이 먹기 딱.',
+  '불고기':'단짠 안정감. 언제나 실패 없음.',
+  '닭갈비':'매콤+볶음. 같이 먹기 좋음.',
+  '치킨':'범용 기분 음식. 언제나 정답.',
+  '돈까스':'바삭한 식감. 어디서나 만족.',
+  '소고기국밥':'따뜻한 국물과 소고기. 든든하게.',
+  '제육볶음':'매콤달콤 집밥의 정석.',
+  '스테이크':'확실한 고기 한 점. 특별한 날에.',
+  '1인 닭갈비':'혼자 즐기는 화끈한 닭갈비.',
+  '규카츠':'얇고 바삭한 일본식 규카츠. 혼밥 최강.',
+  '김치볶음밥':'5분. 최고 가성비의 정석.',
+  '비빔밥':'야채+고기 균형. 건강한 한 끼.',
+  '초밥':'가볍고 고급스럽게.',
+  '오므라이스':'부드럽고 달콤하게.',
+  '덮밥(규동)':'빠르고 든든하게.',
+  '해물라면':'칼칼한 해물 국물. 간편하고 뜨끈하게.',
+  '참치덮밥':'신선한 참치와 밥. 가볍게 해물 한 끼.',
+  '샐러드볼':'가볍고 건강하게.',
+  '콩나물국밥':'해장 최강.',
+  '순두부찌개':'부드럽고 따뜻하게.',
+};
+
+const MENU_DB=[
+  {name:'라멘',         cat:'noodle',style:'soup',spice:'mild',oil:'rich', temp:'hot', budget:'normal',peopleMin:1,deliveryOk:true},
+  {name:'돈코츠 라멘',  cat:'noodle',style:'soup',spice:'none',oil:'rich', temp:'hot', budget:'normal',peopleMin:1,deliveryOk:true},
+  {name:'얼큰 칼국수',  cat:'noodle',style:'soup',spice:'hot', oil:'rich', temp:'hot', budget:'value', peopleMin:1,deliveryOk:true},
+  {name:'잔치국수',     cat:'noodle',style:'soup',spice:'none',oil:'light',temp:'hot', budget:'value', peopleMin:1,deliveryOk:true},
+  {name:'쌀국수',       cat:'noodle',style:'soup',spice:'none',oil:'light',temp:'hot', budget:'value', peopleMin:1,deliveryOk:true},
+  {name:'우동',         cat:'noodle',style:'soup',spice:'none',oil:'light',temp:'hot', budget:'value', peopleMin:1,deliveryOk:true},
+  {name:'짬뽕',         cat:'noodle',style:'soup',spice:'hot', oil:'rich', temp:'hot', budget:'value', peopleMin:1,deliveryOk:true},
+  {name:'냉면',         cat:'noodle',style:'soup',spice:'mild',oil:'light',temp:'cold',budget:'normal',peopleMin:1,deliveryOk:false},
+  {name:'비빔국수',     cat:'noodle',style:'dry', spice:'mild',oil:'light',temp:'cold',budget:'value', peopleMin:1,deliveryOk:true},
+  {name:'짜장면',       cat:'noodle',style:'dry', spice:'none',oil:'rich', temp:'hot', budget:'value', peopleMin:1,deliveryOk:true},
+  {name:'파스타(크림)', cat:'noodle',style:'dry', spice:'none',oil:'rich', temp:'hot', budget:'premium',peopleMin:1,deliveryOk:true},
+  {name:'파스타(토마토)',cat:'noodle',style:'dry', spice:'mild',oil:'light',temp:'hot', budget:'normal',peopleMin:1,deliveryOk:true},
+  {name:'삼겹살',       cat:'meat',  style:'dry', spice:'none',oil:'rich', temp:'hot', budget:'normal',peopleMin:2,deliveryOk:false},
+  {name:'불고기',       cat:'meat',  style:'dry', spice:'none',oil:'rich', temp:'hot', budget:'normal',peopleMin:1,deliveryOk:true},
+  {name:'닭갈비',       cat:'meat',  style:'dry', spice:'hot', oil:'rich', temp:'hot', budget:'normal',peopleMin:2,deliveryOk:false},
+  {name:'치킨',         cat:'meat',  style:'dry', spice:'mild',oil:'rich', temp:'hot', budget:'value', peopleMin:1,deliveryOk:true,allowSolo:true},
+  {name:'돈까스',       cat:'meat',  style:'dry', spice:'none',oil:'rich', temp:'hot', budget:'value', peopleMin:1,deliveryOk:true},
+  {name:'소고기국밥',   cat:'meat',  style:'soup',spice:'none',oil:'rich', temp:'hot', budget:'normal',peopleMin:1,deliveryOk:true},
+  {name:'제육볶음',     cat:'meat',  style:'dry', spice:'hot', oil:'rich', temp:'hot', budget:'value', peopleMin:1,deliveryOk:true},
+  {name:'스테이크',     cat:'meat',  style:'dry', spice:'none',oil:'rich', temp:'hot', budget:'premium',peopleMin:1,deliveryOk:false},
+  {name:'1인 닭갈비',   cat:'meat',  style:'dry', spice:'hot', oil:'rich', temp:'hot', budget:'normal',peopleMin:1,deliveryOk:true,allowSolo:true},
+  {name:'규카츠',       cat:'meat',  style:'dry', spice:'none',oil:'rich', temp:'hot', budget:'normal',peopleMin:1,deliveryOk:true},
+  {name:'김치볶음밥',   cat:'rice',  style:'dry', spice:'mild',oil:'rich', temp:'hot', budget:'value', peopleMin:1,deliveryOk:true},
+  {name:'비빔밥',       cat:'rice',  style:'dry', spice:'mild',oil:'light',temp:'hot', budget:'normal',peopleMin:1,deliveryOk:true},
+  {name:'초밥',         cat:'rice',  style:'dry', spice:'none',oil:'light',temp:'cold',budget:'premium',peopleMin:1,deliveryOk:false},
+  {name:'오므라이스',   cat:'rice',  style:'dry', spice:'none',oil:'rich', temp:'hot', budget:'normal',peopleMin:1,deliveryOk:true},
+  {name:'덮밥(규동)',   cat:'rice',  style:'dry', spice:'none',oil:'rich', temp:'hot', budget:'value', peopleMin:1,deliveryOk:true},
+  {name:'해물라면',     cat:'seafood',style:'soup',spice:'hot', oil:'rich', temp:'hot', budget:'value', peopleMin:1,deliveryOk:true},
+  {name:'참치덮밥',     cat:'seafood',style:'dry', spice:'none',oil:'light',temp:'hot', budget:'normal',peopleMin:1,deliveryOk:true},
+  {name:'샐러드볼',     cat:'veg',   style:'dry', spice:'none',oil:'light',temp:'cold',budget:'normal',peopleMin:1,deliveryOk:true},
+  {name:'콩나물국밥',   cat:'veg',   style:'soup',spice:'mild',oil:'light',temp:'hot', budget:'value', peopleMin:1,deliveryOk:true},
+  {name:'순두부찌개',   cat:'veg',   style:'soup',spice:'mild',oil:'light',temp:'hot', budget:'value', peopleMin:1,deliveryOk:true},
+];
+
+/* ══════════════════════════════════════════
+   DATA — 재료 DB (요리 모드)
+══════════════════════════════════════════ */
+const ING_DB=[
+  {cat:'🥩 메인 재료', label:'메인 반찬의 중심 재료', items:['돼지고기','소고기','닭고기','새우','오징어','참치캔']},
+  {cat:'🍚 밥·면류',   label:'메인 식사의 종류', items:['밥','라면','파스타','식빵','떡']},
+  {cat:'🥬 보조 재료', label:'식감·부피를 더하는 재료', items:['달걀','두부','양파','대파','마늘','감자','당근','버섯','애호박','시금치','콩나물','배추','베이컨','소시지','치즈','김치','어묵']},
+  {cat:'🧂 양념·소스', label:'맛의 방향을 결정', items:['간장','고추장','된장','고춧가루','마요네즈','케첩','굴소스','버터','카레','참기름']},
+];
+
+/* ══════════════════════════════════════════
+   DATA — 레시피 DB
+══════════════════════════════════════════ */
+const RECIPE_DB=[
+  {
+    name:'계란볶음밥',icon:'🍳',time:'10분',diff:'쉬움',
+    need:['밥','달걀'],opt:['베이컨','양파','대파','소시지'],
+    why:'집에서 가장 빠르게 만들 수 있는 한 끼. 재료만 있으면 실패 없음.',
+    steps:[
+      '팬에 식용유를 두르고 중불로 달굽니다.',
+      '달걀을 풀어 스크램블로 반숙 상태까지 익힙니다.',
+      '베이컨·소시지가 있으면 함께 볶아줍니다.',
+      '밥을 넣고 센 불에서 빠르게 볶습니다.',
+      '간장 1T, 소금, 후추로 간하고 대파로 마무리합니다.',
+    ],
+    tip:'밥은 찬밥이 볶음밥에 제일 좋아요. 센 불 + 빠른 손놀림이 핵심!',
+    missing_btn:'계란·밥 구매하기',
+  },
+  {
+    name:'김치볶음밥',icon:'🌶',time:'10분',diff:'쉬움',
+    need:['밥','김치'],opt:['돼지고기','달걀','대파'],
+    why:'잘 익은 김치 하나로 완성되는 집밥 최강자.',
+    steps:[
+      '김치를 잘게 썰어 준비합니다.',
+      '팬에 기름을 두르고 김치를 중불에서 볶습니다.',
+      '돼지고기가 있으면 함께 볶습니다.',
+      '밥을 넣고 고추장 1T, 간장 1T를 넣어 센 불에서 볶습니다.',
+      '그릇에 담고 달걀 프라이를 얹으면 완성!',
+    ],
+    tip:'김치는 잘 익은 것일수록 깊은 맛이 나요. 마지막에 참기름 한 방울!',
+    missing_btn:'김치·밥 구매하기',
+  },
+  {
+    name:'라면',icon:'🍜',time:'5분',diff:'쉬움',
+    need:['라면'],opt:['달걀','대파','버섯','어묵','치즈'],
+    why:'5분 만에 완성. 여기에 뭘 추가해도 맛있음.',
+    steps:[
+      '냄비에 물 550ml를 넣고 끓입니다.',
+      '물이 끓으면 면과 스프를 넣습니다.',
+      '버섯, 어묵 등 토핑을 함께 넣습니다.',
+      '3분 뒤 달걀을 넣고 원하는 익힘으로 조절합니다.',
+      '대파 또는 치즈를 올리면 완성.',
+    ],
+    tip:'물이 완전히 끓은 뒤에 면을 넣어야 퍼지지 않아요. 치즈 추가하면 고소함 UP!',
+    missing_btn:'라면 구매하기',
+  },
+  {
+    name:'참치마요 덮밥',icon:'🐟',time:'5분',diff:'쉬움',
+    need:['밥','참치캔'],opt:['달걀','양파','대파','김치'],
+    why:'참치 하나로 완성되는 편의점급 빠른 한 끼.',
+    steps:[
+      '참치캔의 기름을 최대한 제거합니다.',
+      '참치에 마요네즈 2T, 간장 1T를 섞습니다.',
+      '밥 위에 참치마요를 얹습니다.',
+      '달걀을 반숙 프라이해서 올립니다.',
+      '대파, 깨, 참기름으로 마무리합니다.',
+    ],
+    tip:'참치 기름을 많이 빼면 마요네즈가 더 잘 스며들어요!',
+    missing_btn:'참치캔·마요네즈 구매하기',
+  },
+  {
+    name:'된장찌개',icon:'🍲',time:'20분',diff:'보통',
+    need:['두부'],opt:['버섯','감자','양파','대파'],
+    why:'두부 하나로 완성. 따뜻하고 속 편한 찌개.',
+    steps:[
+      '냄비에 물 2컵을 넣고 감자·당근을 넣고 끓입니다.',
+      '된장 2T를 체에 걸러 넣고 중불로 줄입니다.',
+      '두부·버섯을 넣고 10분 더 끓입니다.',
+      '대파로 마무리하고 소금으로 간을 맞춥니다.',
+    ],
+    tip:'된장은 체에 걸러야 부드럽게 녹아요. 조개나 바지락이 있으면 더욱 깊은 맛!',
+    missing_btn:'두부·된장 구매하기',
+  },
+  {
+    name:'어묵볶음',icon:'🍢',time:'10분',diff:'쉬움',
+    need:['어묵'],opt:['양파','대파','당근'],
+    why:'어묵 하나로 만드는 반찬 최강. 밥 도둑.',
+    steps:[
+      '어묵을 먹기 좋은 크기로 썹니다.',
+      '팬에 기름 두르고 양파·당근 먼저 볶습니다.',
+      '어묵을 넣고 센 불에서 볶습니다.',
+      '간장 2T, 설탕 1T, 고추장 0.5T로 양념합니다.',
+      '대파, 참기름, 깨로 마무리합니다.',
+    ],
+    tip:'어묵은 뜨거운 물에 한 번 헹구면 기름기가 줄어요!',
+    missing_btn:'어묵 구매하기',
+  },
+  {
+    name:'감자볶음',icon:'🥔',time:'15분',diff:'쉬움',
+    need:['감자'],opt:['양파','대파','소시지'],
+    why:'감자 하나로 완성. 간단하지만 맛있는 반찬.',
+    steps:[
+      '감자를 채썰거나 깍둑썰기 합니다.',
+      '물에 10분 담가 전분을 제거합니다.',
+      '팬에 식용유를 두르고 중불에서 볶습니다.',
+      '소시지·양파를 넣고 함께 볶습니다.',
+      '간장 1T, 설탕 0.5T, 참기름으로 마무리합니다.',
+    ],
+    tip:'감자를 채썰면 조리 시간이 절반으로 줄어요!',
+    missing_btn:'감자 구매하기',
+  },
+  {
+    name:'콩나물국',icon:'🥣',time:'15분',diff:'쉬움',
+    need:['콩나물'],opt:['대파','마늘','달걀'],
+    why:'시원하고 깔끔한 해장국. 콩나물 하나면 충분.',
+    steps:[
+      '냄비에 콩나물과 물을 넣습니다.',
+      '뚜껑 닫고 센 불에서 5분 끓입니다 — 절대 열지 않기!',
+      '뚜껑 열고 마늘, 소금으로 간합니다.',
+      '5분 더 끓인 후 대파를 넣습니다.',
+      '달걀을 풀어 넣고 익으면 완성.',
+    ],
+    tip:'처음 5분은 뚜껑 금지 — 비린내 방지 핵심! 참기름 한 방울로 마무리.',
+    missing_btn:'콩나물 구매하기',
+  },
+  {
+    name:'베이컨 파스타',icon:'🍝',time:'20분',diff:'보통',
+    need:['파스타','베이컨'],opt:['달걀','치즈','양파','마늘'],
+    why:'베이컨과 달걀로 만드는 진짜 카르보나라.',
+    steps:[
+      '끓는 물에 소금 넣고 파스타를 9분 삶습니다.',
+      '팬에 베이컨을 바삭하게 볶습니다.',
+      '양파·마늘을 함께 볶아 향을 냅니다.',
+      '달걀+치즈를 섞어 소스를 만듭니다.',
+      '불을 끄고 파스타+소스를 버무립니다 — 불 OFF 필수!',
+    ],
+    tip:'불을 끄고 버무려야 달걀이 익지 않아 크리미해져요. 파스타 삶은 물 조금 남겨두기!',
+    missing_btn:'파스타·베이컨 구매하기',
+  },
+  {
+    name:'떡볶이',icon:'🌶',time:'20분',diff:'쉬움',
+    need:['떡'],opt:['어묵','달걀','대파','치즈'],
+    why:'국민 간식. 어묵·달걀 추가하면 한 끼 식사로 충분.',
+    steps:[
+      '떡을 찬물에 20분 불립니다.',
+      '냄비에 물 2컵, 고추장 3T, 간장 1T, 설탕 2T를 넣습니다.',
+      '끓으면 떡, 어묵을 넣습니다.',
+      '소스가 졸아들 때까지 저으며 끓입니다.',
+      '치즈·달걀·대파를 올려 마무리.',
+    ],
+    tip:'달걀은 처음부터 넣어 완숙으로, 또는 마지막에 올려 반숙으로!',
+    missing_btn:'떡·고추장 구매하기',
+  },
+  {
+    name:'소시지볶음',icon:'🌭',time:'10분',diff:'쉬움',
+    need:['소시지'],opt:['양파','당근','버섯','대파'],
+    why:'소시지 하나로 후다닥. 아이도 어른도 좋아하는 메뉴.',
+    steps:[
+      '소시지에 칼집을 넣습니다.',
+      '팬에 식용유를 두르고 소시지를 먼저 볶습니다.',
+      '양파·당근·버섯을 넣고 함께 볶습니다.',
+      '케첩 2T, 간장 1T, 설탕 0.5T로 양념합니다.',
+      '후추와 대파로 마무리합니다.',
+    ],
+    tip:'소시지에 칼집을 넣으면 양념이 잘 배어요!',
+    missing_btn:'소시지 구매하기',
+  },
+  {
+    name:'오징어볶음',icon:'🦑',time:'15분',diff:'보통',
+    need:['오징어'],opt:['양파','대파','당근','고추장','고춧가루'],
+    why:'매콤달콤 밥도둑. 오징어 하나만 있으면 완성.',
+    steps:[
+      '오징어는 껍질을 벗기고 칼집을 넣어 먹기 좋게 썰어줍니다.',
+      '양파·당근·대파를 썰어 준비합니다.',
+      '고추장 1T, 고춧가루 1T, 간장 1T, 설탕 0.5T로 양념을 만듭니다.',
+      '팬에 기름을 두르고 채소를 먼저 볶다가 오징어를 넣습니다.',
+      '양념을 넣고 센 불에서 빠르게 볶아 완성.',
+    ],
+    tip:'오징어는 오래 볶으면 질겨지니 센 불에서 빠르게 볶는 게 핵심이에요!',
+    missing_btn:'오징어 구매하기',
+  },
+  {
+    name:'오징어 라면',icon:'🍜',time:'10분',diff:'쉬움',
+    need:['라면','오징어'],opt:['달걀','대파','고춧가루'],
+    why:'해물 육수가 더해진 시원하고 칼칼한 라면.',
+    steps:[
+      '오징어를 먹기 좋게 썰어줍니다.',
+      '물이 끓으면 오징어를 먼저 넣고 1분 끓입니다.',
+      '면과 스프를 넣고 3분 더 끓입니다.',
+      '달걀·대파를 넣어 마무리.',
+    ],
+    tip:'오징어 먼저 끓이면 국물이 훨씬 깊어져요!',
+    missing_btn:'오징어·라면 구매하기',
+  },
+  {
+    name:'새우볶음밥',icon:'🍤',time:'15분',diff:'보통',
+    need:['새우','밥'],opt:['달걀','양파','대파','간장'],
+    why:'탱글탱글 새우가 들어간 고급스러운 볶음밥.',
+    steps:[
+      '새우는 내장을 제거하고 소금·후추로 밑간합니다.',
+      '팬에 기름을 두르고 새우를 먼저 볶아 꺼냅니다.',
+      '달걀을 스크램블하고 밥을 넣어 볶습니다.',
+      '간장 1T로 간하고 새우를 다시 넣어 섞어 완성.',
+    ],
+    tip:'새우는 먼저 볶아 꺼냈다가 마지막에 넣어야 질겨지지 않아요!',
+    missing_btn:'새우 구매하기',
+  },
+  {
+    name:'새우 파스타',icon:'🍝',time:'20분',diff:'보통',
+    need:['파스타','새우'],opt:['마늘','버터','양파','치즈'],
+    why:'버터·마늘 향 가득한 봉골레 스타일 파스타.',
+    steps:[
+      '파스타를 소금물에 삶습니다 (약 8분).',
+      '팬에 버터+마늘을 볶아 향을 냅니다.',
+      '새우를 넣고 분홍빛이 될 때까지 볶습니다.',
+      '삶은 파스타를 넣고 면수 2T를 넣어 버무립니다.',
+      '소금·후추로 간하고 치즈를 올려 완성.',
+    ],
+    tip:'면수가 소스를 파스타에 잘 묻게 해주는 핵심이에요!',
+    missing_btn:'새우·파스타 구매하기',
+  },
+  {
+    name:'제육볶음',icon:'🥩',time:'20분',diff:'보통',
+    need:['돼지고기'],opt:['양파','대파','당근','고추장','간장'],
+    why:'매콤달콤 집밥의 정석. 밥 한 공기 순삭.',
+    steps:[
+      '돼지고기는 먹기 좋게 썰어 고추장 1T, 간장 1T, 설탕 0.5T로 밑간합니다.',
+      '양파·당근·대파를 썰어 준비합니다.',
+      '팬에 기름을 두르고 돼지고기를 먼저 볶습니다.',
+      '채소를 넣고 함께 볶아 완성.',
+    ],
+    tip:'고기를 먼저 볶아 육즙을 가둔 다음 채소를 넣으면 더 맛있어요!',
+    missing_btn:'돼지고기 구매하기',
+  },
+  {
+    name:'닭볶음탕',icon:'🍗',time:'30분',diff:'보통',
+    need:['닭고기'],opt:['감자','당근','양파','간장','고추장'],
+    why:'든든한 닭고기 조림. 감자·당근이 있으면 더욱 완벽.',
+    steps:[
+      '닭고기를 한 번 데쳐 잡내를 제거합니다.',
+      '간장 2T, 고추장 1T, 설탕 1T, 마늘로 양념을 만듭니다.',
+      '냄비에 닭고기·양념·물 1컵을 넣고 끓입니다.',
+      '감자·당근·양파를 넣고 20분 더 조립니다.',
+    ],
+    tip:'처음에 센 불로 끓이다가 중불로 줄여야 속까지 익어요!',
+    missing_btn:'닭고기 구매하기',
+  },
+  {
+    name:'소고기 볶음',icon:'🥩',time:'15분',diff:'쉬움',
+    need:['소고기'],opt:['양파','버섯','간장','마늘','대파'],
+    why:'부드러운 소고기 볶음. 간단하지만 고급스러운 맛.',
+    steps:[
+      '소고기는 간장 1T, 설탕 0.5T, 참기름으로 밑간합니다.',
+      '팬에 기름을 두르고 마늘을 볶아 향을 냅니다.',
+      '소고기를 넣고 센 불에서 빠르게 볶습니다.',
+      '양파·버섯을 넣고 함께 볶아 완성.',
+    ],
+    tip:'소고기는 센 불에서 빠르게 볶아야 육즙이 살아요!',
+    missing_btn:'소고기 구매하기',
+  },
+  {
+    name:'달걀 스크램블',icon:'🍳',time:'5분',diff:'쉬움',
+    need:['달걀'],opt:['치즈','베이컨','대파','버섯'],
+    why:'5분, 재료 최소. 아침이나 간식으로 딱.',
+    steps:[
+      '달걀 2~3개를 풀어 소금을 넣습니다.',
+      '팬에 버터를 두르고 약불로 달굽니다.',
+      '달걀을 붓고 천천히 젓습니다.',
+      '반숙 상태에서 불을 끕니다.',
+      '치즈나 베이컨을 올려 마무리.',
+    ],
+    tip:'약불 + 계속 젓기가 크리미한 스크램블의 핵심이에요. 버터는 넉넉히!',
+    missing_btn:'달걀·버터 구매하기',
+  },
+];
+
+/* ══════════════════════════════════════════
+   DATA — 외식 가게 DB
+══════════════════════════════════════════ */
+const DINE_DB=[
+  {id:'dn1',name:'멘야 무사시',     cat:'noodle',dist:0.4,walk:5, rating:4.7,cnt:1240,price:'1~2만원',
+   desc:'진한 돈코츠 육수가 일품인 라멘 전문점.',
+   tags:['라멘','혼밥 OK','웨이팅'],addr:'마포구 어울마당로 45',phone:'02-1234-5678',hours:'11:00–21:00 (월 휴무)'},
+  {id:'dn2',name:'화목 삼겹살',     cat:'meat',  dist:0.7,walk:9, rating:4.5,cnt:890, price:'2~3만원',
+   desc:'두툼한 생삼겹살. 직원이 직접 구워주는 서비스.',
+   tags:['고기','2인+','단체'],addr:'마포구 와우산로 12',phone:'02-2345-6789',hours:'17:00–24:00'},
+  {id:'dn3',name:'스시 오마카세 準', cat:'rice',  dist:1.2,walk:15,rating:4.9,cnt:320, price:'3만원+',
+   desc:'셰프가 직접 쥐어주는 오마카세 코스. 예약 필수.',
+   tags:['초밥','예약 필수','프리미엄'],addr:'마포구 동교로 88',phone:'02-3456-7890',hours:'12:00–22:00 (화 휴무)'},
+  {id:'dn4',name:'진주 냉면',       cat:'noodle',dist:0.9,walk:12,rating:4.6,cnt:2100,price:'1~2만원',
+   desc:'50년 전통 평양냉면. 담백하고 깔끔한 국물.',
+   tags:['냉면','전통 맛집','혼밥 OK'],addr:'마포구 독막로 33',phone:'02-4567-8901',hours:'11:30–21:00 (월 휴무)'},
+  {id:'dn5',name:'해산물 직화구이', cat:'seafood',dist:1.8,walk:23,rating:4.4,cnt:560, price:'3만원+',
+   desc:'당일 직송 신선한 해산물을 직접 구워 먹는 집.',
+   tags:['해물','신선','2인+'],addr:'마포구 합정동 441',phone:'02-5678-9012',hours:'12:00–22:00'},
+  {id:'dn6',name:'비빔밥 한상',     cat:'rice',  dist:0.5,walk:6, rating:4.3,cnt:780, price:'1~2만원',
+   desc:'돌솥비빔밥과 한정식 반찬이 푸짐하게.',
+   tags:['한식','혼밥 OK','점심 특선'],addr:'마포구 월드컵로 17',phone:'02-6789-0123',hours:'10:00–21:00'},
+  {id:'dn7',name:'이탈리안 파스타 꼬르소',cat:'noodle',dist:1.4,walk:18,rating:4.6,cnt:430,price:'2~3만원',
+   desc:'정통 이탈리안 파스타. 카르보나라 시그니처.',
+   tags:['파스타','데이트','이탈리안'],addr:'마포구 성미산로 22',phone:'02-7890-1234',hours:'11:30–22:00 (월 휴무)'},
+  {id:'dn8',name:'왕가네 닭갈비',   cat:'meat',  dist:0.6,walk:7, rating:4.5,cnt:1100,price:'1~2만원',
+   desc:'춘천식 닭갈비. 치즈와 볶음밥 추가가 필수.',
+   tags:['닭갈비','2인+','볶음밥'],addr:'마포구 망원동 394',phone:'02-8901-2345',hours:'11:00–22:00'},
+  {id:'dn9', name:'멘야 타이가',    cat:'noodle',dist:16.2,walk:0,rating:4.8,cnt:5200,price:'2~3만원',
+   desc:'줄 서서 먹는 전국구 라멘. 차 타고 가는 보람이 있음.',
+   tags:['원정','전국구','웨이팅'],addr:'(데모) 16.2km 지점',phone:'-',hours:'11:00–20:30'},
+  {id:'dn10',name:'소고기 미학관',   cat:'meat',  dist:18.7,walk:0,rating:4.7,cnt:4100,price:'3만원+',
+   desc:'고기 하나로 목적지가 되는 집. 숙성 한우 전문.',
+   tags:['원정','한우','예약 추천'],addr:'(데모) 18.7km 지점',phone:'-',hours:'17:00–23:00'},
+  {id:'dn11',name:'덮밥 시로',       cat:'rice',  dist:22.4,walk:0,rating:4.9,cnt:2300,price:'2~3만원',
+   desc:'멀어도 가는 이유가 있는 덮밥. SNS 성지.',
+   tags:['원정','덮밥','시그니처'],addr:'(데모) 22.4km 지점',phone:'-',hours:'11:30–21:00'},
+];
+
+/* ══════════════════════════════════════════
+   DATA — 배달 플로우
+══════════════════════════════════════════ */
+const DELIVERY_FLOW={
+  flowId:'delivery',
+  depthLabels:['인원','상황','예산','종류','형태','매움'],
+  entry:'people',
+  nodes:{
+    people:{depth:0,label:'인원',depthName:'인원',slotKey:'people',mustAsk:true,
+      question:'몇 명이서 드세요?',
+      choices:[
+        {id:'solo', icon:'🧑',title:'혼밥',   patch:{people:'solo'}, next:'budget'},
+        {id:'duo',  icon:'👫',title:'2인',    patch:{people:'duo'},  next:'budget'},
+        {id:'group',icon:'👥',title:'4인+',   patch:{people:'group'},next:'situation'},
+      ]},
+    situation:{depth:1,label:'상황',depthName:'상황',slotKey:'situation',mustAsk:true,
+      question:'어떤 자리예요?',
+      choices:[
+        {id:'drinking', icon:'🍺',title:'술자리',    desc:'안주 + 시간차 배달',  patch:{situation:'drinking'}, action:'MULTIORDER'},
+        {id:'family',   icon:'👨‍👩‍👧',title:'가족 모임', desc:'메인 + 반찬 + 디저트', patch:{situation:'family'},   action:'MULTIORDER'},
+        {id:'friends',  icon:'🎉',title:'친구 모임', desc:'다양하게 시켜서 나눠', patch:{situation:'friends'},  action:'MULTIORDER'},
+        {id:'single',   icon:'🍽',title:'한 곳에서', desc:'메뉴만 정해서 같이',   patch:{situation:'single'},   next:'budget'},
+      ]},
+    budget:{depth:1,label:'예산',depthName:'예산',slotKey:'budget',mustAsk:true,
+      question:'1인당 예산은?',
+      choices:[
+        {id:'value',  icon:'💰',title:'1~2만원',desc:'가성비 우선',  patch:{budget:'value'},  next:'cat'},
+        {id:'normal', icon:'💳',title:'2~3만원',desc:'무난한 선택',  patch:{budget:'normal'}, next:'cat'},
+        {id:'premium',icon:'🥂',title:'3만원+', desc:'오늘은 특별하게',patch:{budget:'premium'},next:'cat'},
+      ]},
+    cat:{depth:2,label:'종류',depthName:'종류',slotKey:'cat',
+      question:'어떤 종류가 땡겨요?',
+      choices:[
+        {id:'any',    icon:'🎲',title:'아무거나', action:'RESULTS'},
+        {id:'noodle', icon:'🍜',title:'면',       patch:{cat:'noodle'}, next:'style'},
+        {id:'meat',   icon:'🥩',title:'고기',     patch:{cat:'meat'},   next:'style'},
+        {id:'rice',   icon:'🍚',title:'밥',       patch:{cat:'rice'},   next:'style'},
+        {id:'seafood',icon:'🦞',title:'해물',     patch:{cat:'seafood'},next:'style'},
+        {id:'veg',    icon:'🥗',title:'가벼운 거',patch:{cat:'veg'},    next:'style'},
+      ]},
+    style:{depth:3,label:'형태',depthName:'형태',slotKey:'style',
+      question:'국물 vs 볶음/구이?',
+      choices:[
+        {id:'any', icon:'🎲',title:'아무거나',  action:'RESULTS'},
+        {id:'soup',icon:'🍲',title:'국물/탕',   patch:{style:'soup'},next:'spice'},
+        {id:'dry', icon:'🍳',title:'볶음/구이', patch:{style:'dry'}, next:'spice'},
+      ]},
+    spice:{depth:4,label:'매움',depthName:'매움',slotKey:'spice',
+      question:'매운맛은?',
+      choices:[
+        {id:'any', icon:'🎲',title:'아무거나',     action:'RESULTS'},
+        {id:'none',icon:'😌',title:'순하게',        patch:{spice:'none'},action:'RESULTS'},
+        {id:'mild',icon:'🌶',title:'약간 칼칼하게', patch:{spice:'mild'},action:'RESULTS'},
+        {id:'hot', icon:'🔥',title:'확실히 맵게',   patch:{spice:'hot'}, action:'RESULTS'},
+      ]},
+  }
+};
+
+/* ══════════════════════════════════════════
+   DATA — 외식 플로우
+══════════════════════════════════════════ */
+const DINEOUT_FLOW={
+  flowId:'dineout',
+  depthLabels:['종류','우선순위','거리'],
+  entry:'cat',
+  nodes:{
+    cat:{depth:0,label:'종류',depthName:'종류',slotKey:'cat',mustAsk:false,
+      question:'무엇이 먹고 싶으세요?',
+      choices:[
+        {id:'any',    icon:'🎲',title:'아무거나', action:'NEXT',next:'priority'},
+        {id:'noodle', icon:'🍜',title:'면',       patch:{cat:'noodle'}, next:'priority'},
+        {id:'meat',   icon:'🥩',title:'고기',     patch:{cat:'meat'},   next:'priority'},
+        {id:'rice',   icon:'🍚',title:'밥',       patch:{cat:'rice'},   next:'priority'},
+        {id:'seafood',icon:'🦞',title:'해물',     patch:{cat:'seafood'},next:'priority'},
+      ]},
+    priority:{depth:1,label:'우선순위',depthName:'우선순위',slotKey:'priority',mustAsk:true,
+      question:'어떤 기준으로 고를까요?',
+      choices:[
+        {id:'near',icon:'📍',title:'가까운 곳', desc:'바로 가고 싶어',  patch:{priority:'near'}, next:'distance'},
+        {id:'best',icon:'⭐',title:'맛집 우선', desc:'멀어도 맛있게',   patch:{priority:'best'}, next:'distance'},
+      ]},
+    distance:{depth:2,label:'거리',depthName:'거리',slotKey:'distance',mustAsk:true,
+      question(slots){
+        return slots.priority==='best'
+          ? '어디까지 원정 가능해요?'
+          : '어디까지 이동 가능해요?';
+      },
+      choices(slots){
+        if(slots.priority==='best') return [
+          {id:'near',icon:'🚶',title:'5km 이내',  desc:'동네 맛집 우선',  patch:{distance:'near'}, action:'RESULTS'},
+          {id:'mid', icon:'🚗',title:'10km 이내', desc:'차로 15분 거리',  patch:{distance:'mid'},  action:'RESULTS'},
+          {id:'far', icon:'✈️',title:'15km+ OK',  desc:'원정도 각오함',   patch:{distance:'far'},  action:'RESULTS'},
+        ];
+        return [
+          {id:'near',icon:'🚶',title:'도보 5분',  desc:'400m 이내',       patch:{distance:'near'}, action:'RESULTS'},
+          {id:'mid', icon:'🚶',title:'도보 10분', desc:'800m 이내',        patch:{distance:'mid'},  action:'RESULTS'},
+          {id:'far', icon:'🚗',title:'20분+ OK',  desc:'어디든 괜찮아',   patch:{distance:'far'},  action:'RESULTS'},
+        ];
+      },
+    },
+  }
+};
+
+/* ══════════════════════════════════════════
+   SESSION STATE
+══════════════════════════════════════════ */
+let appMode=null;    // 'delivery' | 'cook' | 'dineout'
+let curFlow=null;    // DELIVERY_FLOW | DINEOUT_FLOW
+let session={slots:{},history:[],displayHistory:[],currentNodeId:null};
+let selectedIngs=new Set();
+let lastDeliveryItems=null,lastDeliveryRi=null;
+let decidedStore=null;
+let decidedMenu=null;
+let bsheetExpanded=false,curBTab='menu';
+let busy=false;
+
+function guardBusy(label,fn){
+  if(busy)return;busy=true;
+  Promise.resolve().then(fn).catch(err=>{
+    console.error('['+label+']',err);
+    showToast('오류가 발생했어요. 다시 시도해주세요');
+  }).finally(()=>{busy=false;});
+}
+
+/* ══════════════════════════════════════════
+   RESET / INIT
+══════════════════════════════════════════ */
+function doReset(){
+  appMode=null;curFlow=null;
+  session={slots:{},history:[],displayHistory:[],currentNodeId:null};
+  selectedIngs=new Set();lastDeliveryItems=null;lastDeliveryRi=null;
+  decidedStore=null;decidedMenu=null;busy=false;
+  $('chat').innerHTML=`<div class="msg ai"><div class="av">AI</div><div class="bubble">안녕하세요! 오늘 뭐 할지 같이 결정해볼까요? 👇</div></div>`;
+  $('depthRow').innerHTML='';
+  $('ingDepthRow').innerHTML='';
+  closeBSheet();
+  showPanel('landing');
+}
+
+/* ══════════════════════════════════════════
+   PANEL 전환 (단일 상태 머신)
+══════════════════════════════════════════ */
+function showPanel(name){
+  /* name: 'landing' | 'mode' | 'ing' | 'flow' */
+  $('landingArea').style.display=name==='landing'?'block':'none';
+  $('modeArea').style.display=name==='mode'?'block':'none';
+  const ia=$('ingArea');
+  ia.style.display=name==='ing'?'flex':'none';
+  if(name==='ing')ia.style.flexDirection='column';
+  const fa=$('flowArea');
+  fa.style.display=name==='flow'?'flex':'none';
+  if(name==='flow')fa.style.flexDirection='column';
+  if(name!=='flow'){
+    $('qRow').style.display='none';
+    $('optsWrap').style.display='none';
+    $('anytimeBar').style.display='none';
+  }
+}
+
+/* ══════════════════════════════════════════
+   모드 시작
+══════════════════════════════════════════ */
+function startMode(mode){
+  guardBusy('startMode',async()=>{
+    appMode=mode;
+    const ts=getTimeSlot();
+    if(mode==='delivery'){
+      curFlow=DELIVERY_FLOW;
+      await typeMsg('ai',`${ts.emoji} ${ts.label} 배달이군요! 🛵 몇 가지 물어볼게요.`);
+      showPanel('flow');renderIntentBar();showNode(curFlow.entry);
+    }else if(mode==='dineout'){
+      curFlow=DINEOUT_FLOW;
+      await typeMsg('ai',`${ts.emoji} ${ts.label}에 외식이군요! 🚶 어떤 가게를 찾을지 알아볼게요.`);
+      showPanel('flow');renderIntentBar();showNode(curFlow.entry);
+    }else{
+      await typeMsg('ai',`냉장고 재료로 요리할 거군요! 🍳 ${ts.label}에 어울리는 요리를 찾아볼게요.\n지금 있는 재료를 골라주세요.`);
+      buildIngPicker();
+      showPanel('ing');renderCookDepth(0);
+    }
+  });
+}
+
+/* ══════════════════════════════════════════
+   의도 바
+══════════════════════════════════════════ */
+function renderIntentBar(){
+  const el=$('intentBar');el.innerHTML='';
+  const lbl=document.createElement('span');lbl.className='ib-lbl';lbl.textContent='의도';el.appendChild(lbl);
+
+  /* 미확정 pill */
+  if(appMode==='delivery'||appMode==='dineout'){
+    const miss=[];
+    if(appMode==='delivery'){if(!session.slots.people)miss.push('인원');if(!session.slots.budget)miss.push('예산');}
+    if(miss.length){
+      const wrap=document.createElement('div');wrap.className='ib-missing';
+      miss.forEach(m=>{const p=document.createElement('span');p.className='ib-warn-pill';p.textContent=m+' 미확정';wrap.appendChild(p);});
+      el.appendChild(wrap);
+    }
+  }
+
+  const vis=session.displayHistory.filter(h=>h.valStr);
+  if(!vis.length){const e=document.createElement('span');e.className='ib-empty';e.textContent='선택하면 여기에 쌓여요';el.appendChild(e);
+    const hint=$('intentHint');if(hint)hint.style.display='none';
+    return;}
+  /* 2번째 선택부터 수정 힌트 표시 */
+  const hint=$('intentHint');
+  if(hint)hint.style.display=vis.length>=2?'block':'none';
+  vis.forEach(h=>{
+    const chip=document.createElement('div');
+    const isCrit=h.slotKey==='people'||h.slotKey==='budget';
+    const isAction=h.source==='ui-action';
+    chip.className='ib-chip d'+Math.min(h.nodeDepth||0,4)+(isCrit?' chip-critical':'');
+    chip.innerHTML='<span style="font-size:9px;opacity:.6">'+esc(h.depthName)+'</span> '+esc(h.valStr);
+    if(isAction){chip.style.opacity='.6';chip.style.fontStyle='italic';chip.style.cursor='default';}
+    else if(h.historyIdx!=null){
+      chip.setAttribute('tabindex','0');chip.setAttribute('role','button');chip.title='눌러서 여기까지 되돌리기';
+      const fn=()=>jumpToIdx(h.historyIdx);
+      chip.addEventListener('click',fn);chip.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}});
+    }
+    el.appendChild(chip);
+  });
+}
+
+function rebuildDH(){
+  session.displayHistory=[];
+  session.history.forEach((h,hi)=>{
+    if(!h.patch||!Object.keys(h.patch).length)return;
+    const valStr=Object.entries(h.patch).map(([k,v])=>{
+      if(SLOT_KR[k]&&SLOT_KR[k][v])return SLOT_KR[k][v];
+      if(k==='priority')return v==='near'?'거리 우선':'맛집 우선';
+      if(k==='distance')return v==='near'?'도보 5분':v==='mid'?'도보 10분':'20분+';
+      return String(v);
+    }).join(' · ');
+    session.displayHistory.push({depthName:h.depthName,valStr,source:'engine',slotKey:h.slotKey,nodeDepth:h.nodeDepth,historyIdx:hi});
+  });
+  renderIntentBar();
+}
+
+/* ── 중간 선택 점프 시 이후 항목 처리 다이얼로그 ── */
+/* ── 모순 감지: 변경 예정 슬롯과 downstream 패치 충돌 체크 ── */
+/* 의존 그래프 — 상위 선택 변경 시 의미가 달라지는 하위 슬롯 정의 */
+const DEP_GRAPH={
+  delivery:{cat:['style','spice','temp','oil'], style:['spice','temp','oil']},
+  dineout: {priority:['distance']},
+};
+
+function detectConflict(changeIdx, downstream){
+  const changePatch=session.history[changeIdx]?.patch||{};
+  const changeKeys=Object.keys(changePatch);
+
+  /* DEP_GRAPH로 논리 충돌 가능한 downstream 키도 포함 */
+  const extra=[];
+  const g=DEP_GRAPH[curFlow?.flowId]||{};
+  changeKeys.forEach(k=>(g[k]||[]).forEach(x=>extra.push(x)));
+
+  const dangerKeys=new Set([...changeKeys,...extra]);
+  const conflicts=[];
+
+  downstream.forEach(h=>{
+    for(const k of Object.keys(h.patch||{})){
+      if(dangerKeys.has(k)) conflicts.push(h.depthName+':'+h.choiceTitle);
+    }
+  });
+  return [...new Set(conflicts)];
+}
+
+let _pendingJump=null; /* {idx, downstreamHistory} */
+
+function jumpToIdx(idx){
+  if(busy||!curFlow)return;
+  idx=Math.max(0,Math.min(Math.floor(idx),session.history.length-1));
+
+  const downstream=session.history.slice(idx+1);
+
+  if(downstream.length===0){
+    _doJump(idx,false);return;
+  }
+
+  _pendingJump={idx,downstream};
+  const labels=downstream.map(h=>h.depthName+': '+h.choiceTitle).join(' → ');
+  const conflicts=detectConflict(idx,downstream);
+
+  let desc='이후 선택: '+labels;
+  const warn=$('jumpConflictWarn');
+  if(conflicts.length>0){
+    warn.textContent='⚠ 충돌 가능: '+conflicts.join(', ')+' — 유지 시 결과가 맞지 않을 수 있어요';
+    warn.style.display='block';
+  }else{
+    warn.style.display='none';
+  }
+  $('jumpDialogDesc').textContent=desc;
+  $('jumpDialog').style.display='flex';
+}
+
+function _doJump(idx, keepDownstream){
+  const downstream=keepDownstream&&_pendingJump?_pendingJump.downstream:[];
+  _pendingJump=null;
+  $('jumpDialog').style.display='none';
+
+  session.history=session.history.slice(0,idx+1);
+  session.slots=Object.assign({},...session.history.map(h=>h.patch||{}));
+
+  if(keepDownstream&&downstream.length>0){
+    /* 이후 선택 복원 — 슬롯도 다시 합산 */
+    session.history.push(...downstream);
+    session.slots=Object.assign({},...session.history.map(h=>h.patch||{}));
+    rebuildDH();closeBSheet();
+    /* 복원된 마지막 선택의 다음 노드로 이동 */
+    const last=session.history[session.history.length-1];
+    const node=curFlow.nodes[last.nodeId];
+    const ch=node?.choices.find(c=>c.id===last.choiceId);
+    if(ch?.action==='RESULTS'||(!ch?.next)){
+      playSelect('done');showResults();
+    }else if(ch?.next&&curFlow.nodes[ch.next]){
+      showNode(ch.next);
+    }else{
+      showNode(curFlow.entry);
+    }
+    showToast('이후 선택을 그대로 유지했어요');
+  }else{
+    rebuildDH();closeBSheet();
+    const last=session.history[session.history.length-1];
+    const node=curFlow.nodes[last.nodeId];
+    const ch=node?.choices.find(c=>c.id===last.choiceId);
+    if(ch?.next&&curFlow.nodes[ch.next]){showNode(ch.next);}
+    else{showNode(curFlow.entry);}
+    showToast('해당 단계부터 다시 선택하세요');
+  }
+}
+
+/* ══════════════════════════════════════════
+   FLOW — 노드 렌더
+══════════════════════════════════════════ */
+function renderDepthRow(curDepth){
+  const el=$('depthRow');el.innerHTML='';
+  if(!curFlow)return;
+  curFlow.depthLabels.forEach((lbl,i)=>{
+    if(i>0){const a=document.createElement('span');a.className='dn-arr';a.textContent='›';el.appendChild(a);}
+    const n=document.createElement('div');
+    const isDone=i<curDepth;
+    n.className='dn '+(isDone?'done':i===curDepth?'now':'');
+    n.innerHTML='<span class="dn-dot"></span>'+esc(lbl)+(isDone?'<span class="dn-edit">✎</span>':'');
+    if(isDone){
+      n.title='클릭하면 이 단계로 돌아가 수정할 수 있어요';
+      n.addEventListener('click',()=>jumpToIdx(i));
+    }
+    el.appendChild(n);
+  });
+}
+
+function renderCookDepth(cur){
+  const el=$('ingDepthRow');el.innerHTML='';
+  ['재료 선택','요리 추천'].forEach((lbl,i)=>{
+    if(i>0){const a=document.createElement('span');a.className='dn-arr';a.textContent='›';el.appendChild(a);}
+    const n=document.createElement('div');n.className='dn '+(i<cur?'done':i===cur?'now':'');
+    n.innerHTML='<span class="dn-dot"></span>'+esc(lbl);el.appendChild(n);
+  });
+}
+
+function showNode(nodeId){
+  const node=curFlow.nodes[nodeId];if(!node)return;
+  session.currentNodeId=nodeId;
+  showPanel('flow');
+  renderDepthRow(node.depth);
+
+  const QBC=['qb0','qb1','qb2','qb3','qb4'];
+  $('qBadge').className='q-badge '+(QBC[node.depth]||'qb0');
+  $('qBadge').textContent=node.label;
+  /* question / choices 둘 다 함수형 지원 */
+  const q=typeof node.question==='function'?node.question(session.slots):node.question;
+  const choices=typeof node.choices==='function'?node.choices(session.slots):node.choices;
+  $('qText').textContent=q||'';
+  $('qRow').style.display='block';
+
+  const optsEl=$('opts');optsEl.innerHTML='';$('optsWrap').style.display='block';
+  choices.forEach((ch,i)=>{
+    if(node.mustAsk&&ch.id==='any')return;
+    const btn=document.createElement('button');
+    btn.className='opt ol'+(node.depth%5)+(ch.id==='any'?' opt-any':'');
+    btn.style.animationDelay=(i*.04)+'s';
+    btn.innerHTML='<span class="opt-ico">'+ch.icon+'</span>'
+      +'<span class="opt-bd"><span class="opt-title">'+esc(ch.title)+'</span>'+(ch.desc?'<span class="opt-desc">'+esc(ch.desc)+'</span>':'')+'</span>'
+      +'<span class="opt-arr">›</span>';
+    btn.addEventListener('click',()=>{
+      playSelect('choice');
+      guardBusy('choice',()=>applyChoice(nodeId,ch));
+    });
+    optsEl.appendChild(btn);
+  });
+
+  /* anytime bar — delivery: people+budget 확정 시 */
+  const canAny=appMode==='delivery'&&session.slots.people&&session.slots.budget;
+  $('anytimeBar').style.display=canAny?'flex':'none';
+  if(canAny){
+    const filled=Object.values(session.slots).filter(Boolean).length;
+    $('atInfo').textContent='의도 '+filled+'개 확정됨';
+  }
+}
+
+async function applyChoice(nodeId,choice){
+  const node=curFlow.nodes[nodeId];
+  if(choice.patch)Object.assign(session.slots,choice.patch);
+  await typeMsg('me',choice.title);
+
+  if(choice.action==='MULTIORDER'){
+    if(choice.patch)session.history.push({nodeId,choiceId:choice.id,choiceTitle:choice.title,patch:choice.patch||{},depthName:node.depthName,nodeDepth:node.depth,slotKey:node.slotKey,ts:Date.now()});
+    rebuildDH();
+    playSelect('done');
+    showMultiOrder(choice.id);
+    return;
+  }
+
+  if(choice.id==='any'||choice.action==='RESULTS'){
+    if(choice.id==='any'){
+      rebuildDH();
+      session.displayHistory.push({depthName:node.depthName,valStr:'아무거나',source:'ui-action',slotKey:'__any__',nodeDepth:node.depth,historyIdx:null});
+      renderIntentBar();
+    }else{
+      if(choice.patch)session.history.push({nodeId,choiceId:choice.id,choiceTitle:choice.title,patch:choice.patch||{},depthName:node.depthName,nodeDepth:node.depth,slotKey:node.slotKey,ts:Date.now()});
+      rebuildDH();
+    }
+    playSelect('done');
+    showResults();return;
+  }
+
+  if(choice.action==='NEXT'&&choice.next){
+    /* any → 다음 노드 (슬롯 저장 없이 이동) */
+    if(choice.id==='any'){
+      rebuildDH();
+      session.displayHistory.push({depthName:node.depthName,valStr:'아무거나',source:'ui-action',slotKey:'__any__',nodeDepth:node.depth,historyIdx:null});
+      renderIntentBar();
+    }
+    showNode(choice.next);return;
+  }
+
+  session.history.push({nodeId,choiceId:choice.id,choiceTitle:choice.title,patch:choice.patch||{},depthName:node.depthName,nodeDepth:node.depth,slotKey:node.slotKey,ts:Date.now()});
+  rebuildDH();
+
+  if(choice.next&&curFlow.nodes[choice.next]){showNode(choice.next);return;}
+  playSelect('done');showResults();
+}
+
+function doAnytime(){
+  if(busy)return;
+  $('optsWrap').style.display='none';$('qRow').style.display='none';$('anytimeBar').style.display='none';
+  playSelect('done');showResults();
+}
+
+/* ══════════════════════════════════════════
+   RESULTS — 모드별 분기
+══════════════════════════════════════════ */
+function showResults(){
+  if(appMode==='delivery')showDeliveryRecs();
+  else if(appMode==='dineout')showDineoutRecs();
+  /* cook은 confirmIngredients에서 별도 처리 */
+}
+
+/* ──────────────────────────────────────────
+   배달 — 추천 엔진
+────────────────────────────────────────── */
+const HARD_KEYS=new Set(['cat','style']);
+const PREC_KEYS=new Set(['spice','temp','oil']);
+
+function getMustKeys(){
+  /* cat/style만 hard must — people/budget/situation은 별도 필터(peopleOk/budgetOk)로 처리 */
+  return new Set(['cat','style']);
+}
+
+function scoreMenu(item, slots, mustKeys, originalSlots){
+  /* originalSlots: relax 전 원본 슬롯 — mustKey는 relax로 null이 되어도 원본값으로 강제 검사 */
+  const orig = originalSlots || slots;
+  const RULES=[
+    {key:'cat',  pts:0, maxPts:0},
+    {key:'style',pts:0, maxPts:0},
+    {key:'spice',pts:4, maxPts:4},
+    {key:'temp', pts:3, maxPts:3},
+    {key:'oil',  pts:2, maxPts:2},
+  ];
+  let total=0; const details=[];
+  for(const r of RULES){
+    const isMust = mustKeys.has(r.key);
+    const sv = isMust ? orig[r.key] : slots[r.key]; /* mustKey는 항상 원본값 사용 */
+    const iv = item[r.key];
+    if(!sv) continue;
+    if(isMust){
+      if(sv!==iv) return{score:-999, details:[]};
+      details.push({key:r.key, type:'hit', pts:0, hidden:true});
+    }else{
+      if(sv===iv){total+=r.pts; details.push({key:r.key, type:'bonus', pts:r.pts, maxPts:r.maxPts});}
+      else details.push({key:r.key, type:'miss', pts:0, maxPts:r.maxPts});
+    }
+  }
+  return{score:total, details};
+}
+
+function buildDeliveryRecs(n=3){
+  const s={...session.slots};
+  const mustKeys=getMustKeys();
+
+  function peopleOk(m){if(!s.people)return true;if(s.people==='solo')return m.peopleMin<=1||m.allowSolo;if(s.people==='duo')return m.peopleMin<=2;return true;}
+  function budgetOk(m,r=0){if(!s.budget)return true;const ur=BUDGET_RANK[s.budget]??1,ir=BUDGET_RANK[m.budget]??1;return ir>=Math.max(0,ur-r)&&ir<=Math.min(2,ur+r);}
+
+  /* RELAX 단계: cat/style은 절대 완화 안 함 — 사용자가 고른 핵심 의도 */
+  const RELAX=[
+    rs=>rs,                                          /* 0: 완전 일치 */
+    rs=>({...rs,temp:null}),                         /* 1: 온도 완화 */
+    rs=>({...rs,temp:null,oil:null}),                /* 2: +농도 완화 */
+    rs=>({...rs,temp:null,oil:null,spice:null}),     /* 3: +매움 완화 */
+    /* cat/style은 어떤 단계에서도 절대 삭제하지 않음 */
+  ];
+
+  for(let ri=0;ri<RELAX.length;ri++){
+    const rs=RELAX[ri](s);
+    const bRelax=ri>=2?1:0;
+    const pool=MENU_DB.filter(m=>peopleOk(m)&&budgetOk(m,bRelax)&&m.deliveryOk===true);
+    const scored=pool.map(m=>{
+      const{score,details}=scoreMenu(m,rs,mustKeys,s); /* s = 원본 슬롯 항상 전달 */
+      return{item:m,score,details,usedSlots:rs,ri};
+    }).filter(x=>x.score>-999).sort((a,b)=>b.score-a.score);
+    if(scored.length>=Math.min(n,3)){lastDeliveryRi=ri;return scored.slice(0,n);}
+  }
+
+  /* 최후 fallback: cat만 유지, style 완화 — 단 이때도 cat은 반드시 유지 */
+  const s_catOnly={cat:s.cat};
+  const pool2=MENU_DB.filter(m=>peopleOk(m)&&budgetOk(m,1)&&m.deliveryOk===true);
+  const scored2=pool2.map(m=>{
+    const{score,details}=scoreMenu(m,s_catOnly,new Set(['cat']),s_catOnly);
+    return{item:m,score,details,usedSlots:s_catOnly,ri:99};
+  }).filter(x=>x.score>-999).sort((a,b)=>b.score-a.score);
+  if(scored2.length>0){lastDeliveryRi=99;return scored2.slice(0,n);}
+
+  /* 아무것도 없으면 deliveryOk만 필터 */
+  lastDeliveryRi=99;
+  return MENU_DB.filter(m=>m.deliveryOk).slice(0,n).map(m=>({item:m,score:0,details:[],usedSlots:{},ri:99}));
+}
+
+/* ══════════════════════════════════════════
+   멀티오더 오케스트레이션
+══════════════════════════════════════════ */
+const MULTI_COMBOS={
+  drinking:{
+    label:'술자리',
+    transition:'혼자 먹는 게 아니네요.\n조합을 설계해볼게요.',
+    reason:['술자리 → 짠맛 + 기름기로 안주 구성','매콤한 포인트 → 떡볶이로 균형','마무리 → 단 디저트로 깔끔하게'],
+    combos:[
+      {
+        tag:'🎯 추천 조합 A — 클래식 안주 세트',
+        items:[
+          {emoji:'🍗',role:'메인',name:'후라이드 치킨',time:25},
+          {emoji:'🌶',role:'사이드',name:'국물 떡볶이',time:40},
+          {emoji:'🍰',role:'마무리',name:'티라미수',time:62},
+        ]
+      },
+      {
+        tag:'🎯 추천 조합 B — 든든한 야식',
+        items:[
+          {emoji:'🍕',role:'메인',name:'피자',time:30},
+          {emoji:'🐔',role:'사이드',name:'양념 치킨',time:45},
+          {emoji:'🧃',role:'마무리',name:'과일 플래터',time:65},
+        ]
+      },
+      {
+        tag:'🎯 추천 조합 C — 매운맛 특화',
+        items:[
+          {emoji:'🦑',role:'메인',name:'불닭 발',time:35},
+          {emoji:'🌶',role:'사이드',name:'마라 탕후루',time:50},
+          {emoji:'🍦',role:'마무리',name:'소프트 아이스크림',time:68},
+        ]
+      },
+    ]
+  },
+  family:{
+    label:'가족 모임',
+    transition:'가족이 모였네요.\n메인부터 디저트까지 설계해볼게요.',
+    reason:['어른 입맛 → 메인은 든든하게','아이 입맛 → 달고 가벼운 사이드','모두 좋아하는 디저트로 마무리'],
+    combos:[
+      {
+        tag:'🎯 추천 조합 A — 온 가족 세트',
+        items:[
+          {emoji:'🍗',role:'메인',name:'치킨 (간장/후라이드)',time:25},
+          {emoji:'🍕',role:'사이드',name:'피자 (콘 크림)',time:35},
+          {emoji:'🍰',role:'디저트',name:'생크림 케이크',time:55},
+        ]
+      },
+      {
+        tag:'🎯 추천 조합 B — 한식 상차림',
+        items:[
+          {emoji:'🥩',role:'메인',name:'LA 갈비',time:40},
+          {emoji:'🥘',role:'반찬',name:'잡채 + 나물',time:50},
+          {emoji:'🍡',role:'디저트',name:'한과 세트',time:65},
+        ]
+      },
+      {
+        tag:'🎯 추천 조합 C — 어른 아이 모두',
+        items:[
+          {emoji:'🍖',role:'메인',name:'바비큐 세트',time:35},
+          {emoji:'🍟',role:'사이드',name:'감자튀김 + 너겟',time:45},
+          {emoji:'🧁',role:'디저트',name:'컵케이크 박스',time:60},
+        ]
+      },
+    ]
+  },
+  friends:{
+    label:'친구 모임',
+    transition:'친구들이 모였네요.\n각자 취향 맞게 다양하게 설계할게요.',
+    reason:['다양한 취향 → 장르 다르게 구성','양 걱정 없게 → 푸짐하게','마무리는 가볍게'],
+    combos:[
+      {
+        tag:'🎯 추천 조합 A — 다양하게 쭉',
+        items:[
+          {emoji:'🍗',role:'메인 1',name:'치킨',time:25},
+          {emoji:'🍕',role:'메인 2',name:'피자',time:35},
+          {emoji:'🌮',role:'간식',name:'타코·나초 세트',time:55},
+        ]
+      },
+      {
+        tag:'🎯 추천 조합 B — 야식 완전체',
+        items:[
+          {emoji:'🍔',role:'메인',name:'버거 세트',time:20},
+          {emoji:'🍜',role:'사이드',name:'라면 (소)',time:35},
+          {emoji:'🧋',role:'음료',name:'버블티 세트',time:50},
+        ]
+      },
+      {
+        tag:'🎯 추천 조합 C — 건강 + 맛',
+        items:[
+          {emoji:'🥗',role:'가벼운 메인',name:'샐러드볼',time:20},
+          {emoji:'🍗',role:'든든한 메인',name:'그릴 치킨',time:35},
+          {emoji:'🍰',role:'디저트',name:'과일 케이크',time:55},
+        ]
+      },
+    ]
+  }
+};
+
+let multiStep=0; // 0:전환연출 1:조합카드 2:시뮬레이션 3:실행연출
+let currentCombo=null;
+let currentSituation=null;
+
+/* ── 멀티오더 단계별 질문 상태 ── */
+let moState={
+  situationId:null,
+  phase:null,      // 'count_main'|'pick_main'|'count_side'|'pick_side'|'count_dessert'|'pick_dessert'|'done'
+  mainCount:0, sideCount:0, dessertCount:0,
+  mainPicked:[], sidePicked:[], dessertPicked:[],
+  pickIdx:0,
+};
+
+const MO_MENU_POOL={
+  main:[
+    {emoji:'🍗',name:'후라이드 치킨',time:25},{emoji:'🍕',name:'피자',time:30},
+    {emoji:'🍔',name:'버거 세트',time:20},{emoji:'🥩',name:'LA 갈비',time:40},
+    {emoji:'🍖',name:'바비큐 세트',time:35},{emoji:'🍜',name:'짜장면',time:30},
+    {emoji:'🦑',name:'불닭발',time:35},{emoji:'🍗',name:'양념 치킨',time:25},
+    {emoji:'🥩',name:'삼겹살 세트',time:35},{emoji:'🍱',name:'도시락 세트',time:25},
+  ],
+  side:[
+    {emoji:'🌶',name:'국물 떡볶이',time:40},{emoji:'🍟',name:'감자튀김',time:15},
+    {emoji:'🥗',name:'샐러드',time:20},{emoji:'🍡',name:'꼬치 모둠',time:25},
+    {emoji:'🥘',name:'순대 세트',time:30},{emoji:'🌮',name:'타코·나초',time:55},
+    {emoji:'🍿',name:'팝콘 세트',time:20},{emoji:'🧆',name:'튀김 모둠',time:30},
+    {emoji:'🥙',name:'랩 샌드위치',time:20},{emoji:'🍜',name:'라면 (소)',time:35},
+  ],
+  dessert:[
+    {emoji:'🍰',name:'티라미수',time:62},{emoji:'🍦',name:'소프트 아이스크림',time:20},
+    {emoji:'🧁',name:'컵케이크 박스',time:55},{emoji:'🍮',name:'푸딩 세트',time:40},
+    {emoji:'🍰',name:'생크림 케이크',time:55},{emoji:'🧋',name:'버블티 세트',time:50},
+    {emoji:'🍡',name:'한과 세트',time:65},{emoji:'🍫',name:'초콜릿 케이크',time:60},
+  ],
+};
+
+function showMultiOrder(situationId){
+  currentSituation=situationId;
+  moState={situationId, phase:'count_main', mainCount:0, sideCount:0, dessertCount:0, mainPicked:[], sidePicked:[], dessertPicked:[], pickIdx:0};
+
+  $('qRow').style.display='none';
+  $('optsWrap').style.display='none';
+  $('anytimeBar').style.display='none';
+  $('depthRow').innerHTML='';
+
+  const data=MULTI_COMBOS[situationId];
+  const intro=data?data.transition:'여럿이 모였네요.\n조합을 함께 설계해볼게요.';
+
+  (async()=>{
+    try{
+      await typeMsg('ai', intro);
+      await new Promise(r=>setTimeout(r,400));
+      renderMoStep();
+    }catch(e){}
+  })();
+}
+
+function renderMoStep(){
+  openBSheet();
+  $('bsheetTabs').style.display='none';
+
+  const body=$('bsheetBody');
+  body.innerHTML='';
+
+  /* 진행 표시 */
+  const prog=document.createElement('div');
+  prog.style.cssText='display:flex;gap:6px;margin-bottom:14px;align-items:center';
+  const steps=[
+    {key:'main',label:'메인'},
+    {key:'side',label:'보조'},
+    {key:'dessert',label:'디저트'},
+  ];
+  const curKey=moState.phase.includes('main')?'main':moState.phase.includes('side')?'side':moState.phase.includes('dessert')?'dessert':'done';
+  steps.forEach((s,i)=>{
+    if(i>0){const arr=document.createElement('span');arr.style.cssText='color:#ccc;font-size:10px';arr.textContent='›';prog.appendChild(arr);}
+    const chip=document.createElement('div');
+    const isDone=(curKey==='side'&&s.key==='main')||(curKey==='dessert'&&(s.key==='main'||s.key==='side'))||(curKey==='done');
+    const isNow=s.key===curKey;
+    chip.style.cssText='font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;'
+      +(isDone?'background:#e6f4ea;color:#2e7d32;border:1px solid #c8e6c9'
+        :isNow?'background:#e3f0ff;color:#1A5276;border:1px solid #b3d4f5'
+        :'background:#f5f5f5;color:#aaa;border:1px solid #eee');
+    chip.textContent=(isDone?'✔ ':'')+s.label;
+    prog.appendChild(chip);
+  });
+  body.appendChild(prog);
+
+  if(moState.phase==='count_main') renderMoCountQ(body,'main','🍖 메인 메뉴 몇 개 시킬까요?',4);
+  else if(moState.phase==='pick_main') renderMoPickQ(body,'main');
+  else if(moState.phase==='count_side') renderMoCountQ(body,'side','🥗 보조 메뉴 몇 개 시킬까요?',3);
+  else if(moState.phase==='pick_side') renderMoPickQ(body,'side');
+  else if(moState.phase==='count_dessert') renderMoCountQ(body,'dessert','🍰 디저트 몇 개 시킬까요?',2);
+  else if(moState.phase==='pick_dessert') renderMoPickQ(body,'dessert');
+  else if(moState.phase==='done') renderMoFinalCard(body);
+}
+
+function renderMoCountQ(body, type, question, max){
+  $('bsheetTitle').textContent='🎯 멀티오더 설계';
+
+  const qEl=document.createElement('div');
+  qEl.style.cssText='font-size:15px;font-weight:800;color:#1c1c1c;margin-bottom:14px;line-height:1.5';
+  qEl.textContent=question;
+  body.appendChild(qEl);
+
+  const opts=document.createElement('div');
+  opts.style.cssText='display:flex;flex-direction:column;gap:8px';
+
+  /* 0개(없음) 옵션 */
+  const noneBtn=document.createElement('button');
+  noneBtn.style.cssText='padding:12px 14px;border-radius:10px;border:1px solid #ddd;background:#f8f8f8;cursor:pointer;font-size:13px;color:#888;text-align:left;font-family:inherit';
+  noneBtn.textContent='없음 (건너뛰기)';
+  noneBtn.addEventListener('click',()=>{
+    playSelect('choice');
+    if(type==='main'){moState.mainCount=0;moState.phase='count_side';}
+    else if(type==='side'){moState.sideCount=0;moState.phase='count_dessert';}
+    else{moState.dessertCount=0;moState.phase='done';}
+    renderMoStep();
+  });
+  opts.appendChild(noneBtn);
+
+  for(let i=1;i<=max;i++){
+    const btn=document.createElement('button');
+    btn.style.cssText='padding:12px 14px;border-radius:10px;border:1.5px solid #b3d4f5;background:#f0f7ff;cursor:pointer;font-size:14px;font-weight:700;color:#1A5276;text-align:left;font-family:inherit;display:flex;align-items:center;gap:8px';
+    btn.innerHTML='<span style="font-size:18px">'+'🔢'.replace('🔢',['1️⃣','2️⃣','3️⃣','4️⃣'][i-1])+'</span> '+i+'개';
+    btn.addEventListener('click',()=>{
+      playSelect('choice');
+      if(type==='main'){moState.mainCount=i;moState.phase='pick_main';moState.pickIdx=0;moState.mainPicked=[];}
+      else if(type==='side'){moState.sideCount=i;moState.phase='pick_side';moState.pickIdx=0;moState.sidePicked=[];}
+      else{moState.dessertCount=i;moState.phase='pick_dessert';moState.pickIdx=0;moState.dessertPicked=[];}
+      renderMoStep();
+    });
+    opts.appendChild(btn);
+  }
+  body.appendChild(opts);
+}
+
+function renderMoPickQ(body, type){
+  const pool=MO_MENU_POOL[type];
+  const picked=type==='main'?moState.mainPicked:type==='side'?moState.sidePicked:moState.dessertPicked;
+  const total=type==='main'?moState.mainCount:type==='side'?moState.sideCount:moState.dessertCount;
+  const idx=moState.pickIdx;
+  const typeLabel=type==='main'?'메인':type==='side'?'보조':'디저트';
+  const emoji=type==='main'?'🍖':type==='side'?'🥗':'🍰';
+
+  $('bsheetTitle').textContent=`🎯 ${typeLabel} 메뉴 선택 (${idx+1}/${total})`;
+
+  const qEl=document.createElement('div');
+  qEl.style.cssText='font-size:15px;font-weight:800;color:#1c1c1c;margin-bottom:6px';
+  qEl.textContent=`${emoji} ${typeLabel} ${total>1?`${idx+1}번째 `:' '}메뉴를 골라주세요`;
+  body.appendChild(qEl);
+
+  /* 이미 고른 것 표시 */
+  if(picked.length>0){
+    const pickedRow=document.createElement('div');
+    pickedRow.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px';
+    picked.forEach(p=>{
+      const chip=document.createElement('div');
+      chip.style.cssText='font-size:11px;background:#e6f4ea;color:#2e7d32;border:1px solid #c8e6c9;border-radius:99px;padding:3px 10px;font-weight:700';
+      chip.textContent='✔ '+p.name;
+      pickedRow.appendChild(chip);
+    });
+    body.appendChild(pickedRow);
+  }
+
+  /* 메뉴 선택지 — 이미 고른 것 제외 */
+  const available=pool.filter(m=>!picked.find(p=>p.name===m.name));
+  const opts=document.createElement('div');
+  opts.style.cssText='display:flex;flex-direction:column;gap:8px';
+  available.slice(0,6).forEach(m=>{
+    const btn=document.createElement('button');
+    btn.style.cssText='display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:10px;border:1.5px solid #b3d4f5;background:#f0f7ff;cursor:pointer;font-family:inherit;text-align:left';
+    btn.innerHTML=`<span style="font-size:22px">${m.emoji}</span>`
+      +`<div style="flex:1"><div style="font-size:13px;font-weight:700">${esc(m.name)}</div></div>`
+      +`<div style="font-size:11px;color:#888">~${m.time}분</div>`;
+    btn.addEventListener('click',()=>{
+      playSelect('choice');
+      picked.push({...m, role:typeLabel});
+      moState.pickIdx++;
+      if(moState.pickIdx>=total){
+        /* 이 타입 완료 → 다음 단계 */
+        if(type==='main') moState.phase='count_side';
+        else if(type==='side') moState.phase='count_dessert';
+        else moState.phase='done';
+        moState.pickIdx=0;
+      }
+      renderMoStep();
+    });
+    opts.appendChild(btn);
+  });
+  body.appendChild(opts);
+}
+
+function renderMoFinalCard(body){
+  const allItems=[...moState.mainPicked,...moState.sidePicked,...moState.dessertPicked];
+  currentCombo={tag:'🎯 내가 설계한 조합',items:allItems};
+
+  $('bsheetTitle').textContent='🎯 멀티오더 설계 완료';
+
+  if(allItems.length===0){
+    const empty=document.createElement('div');
+    empty.style.cssText='text-align:center;padding:30px;color:#aaa;font-size:13px';
+    empty.textContent='선택한 메뉴가 없어요. 다시 설계해볼까요?';
+    body.appendChild(empty);
+    const retryBtn=document.createElement('button');
+    retryBtn.className='btn btn-primary';
+    retryBtn.style.cssText='width:100%;justify-content:center;margin-top:10px';
+    retryBtn.textContent='다시 설계하기';
+    retryBtn.addEventListener('click',()=>showMultiOrder(moState.situationId));
+    body.appendChild(retryBtn);
+    return;
+  }
+
+  /* 요약 카드 */
+  const card=document.createElement('div');
+  card.style.cssText='border:2px solid #1A5276;border-radius:12px;padding:14px;margin-bottom:12px;background:#fff';
+  const cardHdr=document.createElement('div');
+  cardHdr.style.cssText='font-size:13px;font-weight:800;color:#1A5276;margin-bottom:10px';
+  cardHdr.textContent='내가 선택한 조합';
+  card.appendChild(cardHdr);
+
+  allItems.forEach((it,idx)=>{
+    const row=document.createElement('div');
+    row.style.cssText='border-bottom:1px solid #f0f0f0;padding:7px 0';
+    row.id='multi-item-row-'+idx;
+
+    const renderRow=(item, expanded)=>{
+      row.innerHTML='';
+      const main=document.createElement('div');
+      main.style.cssText='display:flex;align-items:center;gap:10px';
+      main.innerHTML='<span style="font-size:22px">'+item.emoji+'</span>'
+        +'<div style="flex:1"><div style="font-size:13px;font-weight:700">'+esc(item.name)+'</div>'
+        +'<div style="font-size:11px;color:#888">'+esc(item.role)+'</div></div>'
+        +'<div style="font-size:11px;color:#1A5276;font-weight:700;margin-right:6px">~'+item.time+'분</div>'
+        +'<button style="font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid #1A5276;background:'+(expanded?'#1A5276':'#fff')+';color:'+(expanded?'#fff':'#1A5276')+';cursor:pointer;font-weight:700;white-space:nowrap">'
+        +(expanded?'닫기':'변경')+'</button>';
+      row.appendChild(main);
+      const chgBtn=main.querySelector('button');
+      chgBtn.addEventListener('click',()=>renderRow(item,!expanded));
+      if(expanded){
+        const pool=MO_MENU_POOL[item.role==='메인'?'main':item.role==='보조'?'side':'dessert']||MO_MENU_POOL.main;
+        const alts=pool.filter(m=>m.name!==item.name).slice(0,3);
+        const altWrap=document.createElement('div');
+        altWrap.style.cssText='display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:8px;background:#f8faff;border-radius:8px';
+        alts.forEach(alt=>{
+          const altRow=document.createElement('button');
+          altRow.style.cssText='display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #dde6f5;border-radius:7px;background:#fff;cursor:pointer;text-align:left;width:100%';
+          altRow.innerHTML='<span style="font-size:18px">'+alt.emoji+'</span>'
+            +'<div style="flex:1;font-size:12px;font-weight:600">'+esc(alt.name)+'</div>'
+            +'<div style="font-size:11px;color:#888">~'+alt.time+'분</div>'
+            +'<div style="font-size:11px;color:#1A5276;font-weight:700;margin-left:4px">선택 →</div>';
+          altRow.addEventListener('click',()=>{
+            allItems[idx]={...alt,role:item.role};
+            currentCombo.items=allItems;
+            renderRow(allItems[idx],false);
+            showToast('✔ '+alt.name+'으로 변경했어요');
+          });
+          altWrap.appendChild(altRow);
+        });
+        row.appendChild(altWrap);
+      }
+    };
+    renderRow(it,false);
+    card.appendChild(row);
+  });
+  body.appendChild(card);
+
+  const ctaBtn=document.createElement('button');
+  ctaBtn.className='btn btn-primary';
+  ctaBtn.style.cssText='width:100%;justify-content:center;font-size:15px;padding:14px;font-weight:800';
+  ctaBtn.textContent='이 조합으로 진행하기';
+  ctaBtn.addEventListener('click',()=>{playSelect('done');showArrivalSim(currentCombo);});
+  body.appendChild(ctaBtn);
+}
+
+function showMultiOrderCard(data){
+  // 구버전 호환용 — 직접 호출 없음
+}
+
+/* 역할별 대체 메뉴 풀 */
+const ALT_MENUS={
+  '메인':    [{emoji:'🍗',name:'치킨',time:25},{emoji:'🍕',name:'피자',time:30},{emoji:'🍔',name:'버거 세트',time:20},{emoji:'🥩',name:'LA 갈비',time:40},{emoji:'🍖',name:'바비큐 세트',time:35},{emoji:'🍜',name:'짜장면',time:30}],
+  '메인 1':  [{emoji:'🍗',name:'치킨',time:25},{emoji:'🍕',name:'피자',time:30},{emoji:'🍔',name:'버거 세트',time:20},{emoji:'🥩',name:'삼겹살',time:35}],
+  '메인 2':  [{emoji:'🍕',name:'피자',time:30},{emoji:'🍔',name:'버거',time:20},{emoji:'🍜',name:'짬뽕',time:35},{emoji:'🌮',name:'타코',time:40}],
+  '사이드':  [{emoji:'🌶',name:'국물 떡볶이',time:40},{emoji:'🍟',name:'감자튀김',time:15},{emoji:'🥗',name:'샐러드',time:20},{emoji:'🍡',name:'꼬치',time:25},{emoji:'🥘',name:'순대',time:30}],
+  '마무리':  [{emoji:'🍰',name:'티라미수',time:62},{emoji:'🍦',name:'아이스크림',time:10},{emoji:'🧁',name:'컵케이크',time:55},{emoji:'🍮',name:'푸딩',time:40}],
+  '디저트':  [{emoji:'🍰',name:'생크림 케이크',time:55},{emoji:'🍡',name:'한과 세트',time:65},{emoji:'🧁',name:'컵케이크 박스',time:60},{emoji:'🍦',name:'소프트 아이스크림',time:20}],
+  '간식':    [{emoji:'🌮',name:'타코·나초 세트',time:55},{emoji:'🍿',name:'팝콘 세트',time:20},{emoji:'🧆',name:'튀김 모둠',time:30}],
+  '음료':    [{emoji:'🧋',name:'버블티 세트',time:50},{emoji:'🥤',name:'음료 세트',time:10},{emoji:'☕',name:'커피·라떼',time:15}],
+  '반찬':    [{emoji:'🥘',name:'잡채 + 나물',time:50},{emoji:'🥗',name:'겉절이 + 무침',time:30},{emoji:'🍱',name:'밑반찬 세트',time:40}],
+  '가벼운 메인':[{emoji:'🥗',name:'샐러드볼',time:20},{emoji:'🍱',name:'도시락',time:25},{emoji:'🥙',name:'랩 샌드위치',time:20}],
+  '든든한 메인':[{emoji:'🍗',name:'그릴 치킨',time:35},{emoji:'🍖',name:'바비큐',time:40},{emoji:'🥩',name:'스테이크',time:45}],
+};
+
+function getAlts(role, currentName){
+  const pool=(ALT_MENUS[role]||ALT_MENUS['사이드']).filter(m=>m.name!==currentName);
+  /* 최대 3개만 */
+  return pool.slice(0,3);
+}
+
+function showArrivalSim(combo){
+  const body=$('bsheetBody');
+  body.innerHTML='';
+  $('bsheetTitle').textContent='⏱ 도착 시뮬레이션';
+
+  // 도착 타임라인
+  const simBox=document.createElement('div');
+  simBox.style.cssText='background:#f8f9fa;border-radius:12px;padding:14px;margin-bottom:14px';
+  simBox.innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:12px;color:#1c1c1c">지금 주문하면 이렇게 도착해요</div>'
+    +combo.items.map((it,i)=>'<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'
+      +'<div style="width:24px;height:24px;border-radius:50%;background:#1A5276;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center">'+(i+1)+'</div>'
+      +'<span style="font-size:18px">'+it.emoji+'</span>'
+      +'<div style="flex:1;font-size:13px;font-weight:600">'+esc(it.name)+'</div>'
+      +'<div style="font-size:12px;color:#1A5276;font-weight:700">'+it.time+'분 후</div>'
+      +'</div>'
+    ).join('');
+  body.appendChild(simBox);
+
+  // 핵심 문장
+  const keyMsg=document.createElement('div');
+  keyMsg.style.cssText='background:#fff3cd;border-left:4px solid #B7950B;padding:12px 14px;border-radius:0 8px 8px 0;font-size:13px;font-weight:700;color:#B7950B;margin-bottom:16px';
+  keyMsg.textContent='먹는 흐름에 맞춰 도착하도록 나눠서 주문해요.';
+  body.appendChild(keyMsg);
+
+  const ctaBtn=document.createElement('button');
+  ctaBtn.className='btn btn-primary';
+  ctaBtn.style.cssText='width:100%;justify-content:center;font-size:15px;padding:14px;font-weight:800';
+  ctaBtn.textContent='이 조합으로 진행하기';
+  ctaBtn.addEventListener('click',()=>showMultiExecution(combo));
+  body.appendChild(ctaBtn);
+}
+
+function showMultiExecution(combo){
+  const body=$('bsheetBody');
+  body.innerHTML='';
+  $('bsheetTitle').textContent='🚀 주문 준비 중...';
+
+  // 에이전트 연출 — 단계적으로 나타남
+  const steps=combo.items.map((it,i)=>({
+    label:it.name+' 가게 선택 완료',
+    delay:400+i*600
+  }));
+
+  const logBox=document.createElement('div');
+  logBox.style.cssText='background:#0d1117;border-radius:10px;padding:14px;margin-bottom:14px;font-family:monospace;min-height:100px';
+  logBox.innerHTML='<div style="color:#58a6ff;font-size:11px;margin-bottom:8px">// 주문을 준비하고 있어요...</div>';
+  body.appendChild(logBox);
+
+  steps.forEach(s=>{
+    setTimeout(()=>{
+      const line=document.createElement('div');
+      line.style.cssText='color:#3fb950;font-size:12px;margin-bottom:4px';
+      line.textContent='✔ '+s.label;
+      logBox.appendChild(line);
+    },s.delay);
+  });
+
+  // 주문 순서 박스
+  setTimeout(()=>{
+    $('bsheetTitle').textContent='주문 순서가 나눠졌어요';
+    const orderBox=document.createElement('div');
+    orderBox.style.cssText='background:#f0f7ff;border-radius:10px;padding:14px;margin-bottom:14px';
+    orderBox.innerHTML='<div style="font-size:13px;font-weight:800;margin-bottom:10px;color:#1A5276">주문 순서</div>'
+      +combo.items.map((it,i)=>{
+        const delay=i===0?'지금 바로':i===1?combo.items[0].time+'분 후':combo.items[1].time+'분 후';
+        return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'
+          +'<span style="font-size:16px">'+it.emoji+'</span>'
+          +'<div style="flex:1;font-size:13px;font-weight:600">→ '+esc(it.name)+'</div>'
+          +'<div style="font-size:11px;color:#888">'+delay+'</div>'
+          +'</div>';
+      }).join('');
+    body.appendChild(orderBox);
+
+    // 최종 버튼
+    const finalBtn=document.createElement('button');
+    finalBtn.className='btn btn-primary';
+    finalBtn.style.cssText='width:100%;justify-content:center;font-size:15px;padding:14px;font-weight:800;margin-bottom:8px';
+    finalBtn.textContent='배달앱 실행';
+    finalBtn.addEventListener('click',()=>{
+      body.innerHTML='';
+      const doneBox=document.createElement('div');
+      doneBox.style.cssText='text-align:center;padding:30px 20px';
+      doneBox.innerHTML='<div style="font-size:40px;margin-bottom:12px">🛵</div>'
+        +'<div style="font-size:16px;font-weight:800;margin-bottom:8px">주문 준비 완료!</div>'
+        +'<div style="font-size:13px;color:#888;line-height:1.8;margin-bottom:20px">실제 서비스에서는<br>배달앱으로 자동 연결됩니다.</div>'
+        +'<div style="background:#f0f7ff;border-radius:10px;padding:12px;font-size:12px;color:#1A5276;font-weight:600">'
+        +'"큐레이터는 메뉴를 추천하지 않습니다.<br>먹는 경험 전체를 설계합니다."'
+        +'</div>';
+      body.appendChild(doneBox);
+      $('bsheetTitle').textContent='✅ 완료';
+      showToast('멀티오더 설계 완료!');
+    });
+    body.appendChild(finalBtn);
+
+    const noteEl=document.createElement('div');
+    noteEl.style.cssText='font-size:10px;color:#aaa;text-align:center';
+    noteEl.textContent='※ 데모 버전 — 실제 연동 시 각 배달앱으로 순서대로 실행됩니다';
+    body.appendChild(noteEl);
+
+  }, steps[steps.length-1].delay + 500);
+}
+
+function showDeliveryRecs(){
+  const items=buildDeliveryRecs(3);lastDeliveryItems=items;
+  $('qRow').style.display='none';$('optsWrap').style.display='none';$('anytimeBar').style.display='none';
+  $('depthRow').innerHTML='';
+  (async()=>{try{await typeMsg('ai','배달 메뉴를 찾았어요! 아래서 확인하세요 🛵');}catch(e){}})();
+  openBSheet();
+  $('bsheetTitle').textContent='배달 메뉴 TOP3';
+  $('bsheetTabs').style.display='flex';
+  $('tabStore').textContent='📋 주문하기';
+  $('tabMenu').textContent='🍜 추천 메뉴';
+  switchBTab('menu');
+  renderDeliveryCards(items);
+}
+
+function renderDeliveryCards(items){
+  const body=$('bsheetBody');body.innerHTML='';
+  const ri=lastDeliveryRi||0;
+  const RLBL=['','온도','온도·농도','온도·농도·매움','온도·농도·매움·형태','카테고리'];
+  if(ri>0&&ri<99){addRelaxNotice(body,'💡 '+(RLBL[ri]||'일부 조건')+'을 완화해서 추천했어요.');}
+
+  items.forEach(({item,score,details,usedSlots},idx)=>{
+    const card=document.createElement('div');card.className='rec';card.style.animationDelay=(idx*.07)+'s';
+    const KMAP={spice:'매움',temp:'온도',oil:'농도',cat:'종류',style:'형태'};
+    const tags=['cat','style','spice','temp','oil'].map(k=>{
+      const v=item[k];if(!v)return'';const uv=usedSlots[k];if(!uv)return'';
+      return'<span class="rtag '+(uv===v?'hit':'miss')+'">'+(SLOT_KR[k]?.[v]||v)+'</span>';
+    }).join('');
+    const dtag=item.deliveryOk?'<span class="rtag hit">배달 OK</span>':'';
+    const visDet=details.filter(d=>!d.hidden&&d.type==='bonus');
+    const scoreRows=visDet.map(dt=>{
+      const fw=dt.maxPts>0?Math.round(dt.pts/dt.maxPts*100):100;
+      return'<div class="score-row"><span class="score-key">'+(KMAP[dt.key]||dt.key)+'</span><div class="score-bar"><div class="score-fill bonus" style="width:'+fw+'%"></div></div><span class="score-pts bonus">+'+dt.pts+'</span></div>';
+    }).join('');
+
+    card.innerHTML='<div class="rec-top"><div class="rec-left"><div class="rec-rank">#'+(idx+1)+'</div><div class="rec-name">'+esc(item.name)+'</div></div>'
+      +'<div class="rec-right"><span class="rec-budget">'+esc(BUDGET_KR[item.budget]||'')+'</span><div style="font-size:10px;color:var(--ink3)">'+score+'pt</div></div></div>'
+      +'<div class="rec-reason">'+esc(MENU_REASON[item.name]||'맛있는 한 끼!')+'</div>'
+      +'<div class="rec-tags">'+tags+dtag+'</div>'
+      +(visDet.length?'<div class="score-wrap"><div class="score-hdr"><span class="score-lbl">매칭 근거</span><span class="score-total">+'+score+'pt</span></div>'+scoreRows+'</div>':'')
+      +'<div class="rec-btns"><button class="btn btn-primary rec-decide-btn" style="flex:1;justify-content:center">✓ 이걸로 주문하기</button></div>';
+    card.querySelector('.rec-decide-btn').addEventListener('click',()=>decideDelivery(item));
+    body.appendChild(card);
+  });
+}
+
+function decideDelivery(menuItem){
+  decidedMenu=menuItem; /* ✅ 배달 결정 상태 저장 */
+  playSelect('decide');
+  $('qRow').style.display='none';$('optsWrap').style.display='none';$('anytimeBar').style.display='none';$('depthRow').innerHTML='';
+  (async()=>{try{await typeMsg('me','결정: '+menuItem.name);await typeMsg('sys','"'+menuItem.name+'" 배달 주문하세요! 🛵');}catch(e){}})();
+  try{const log=loadLog();log.unshift({name:menuItem.name,when:new Date().toISOString(),mode:'delivery',cat:menuItem.cat});saveLog(log);}catch(e){}
+  $('bsheetTitle').textContent=menuItem.name+' — 주문하기';
+  switchBTab('store');
+  $('bsheetBody').innerHTML='<div style="padding:10px 0">'
+    +'<div style="font-size:15px;font-weight:800;margin-bottom:6px">'+esc(menuItem.name)+' 주문하기</div>'
+    +'<div style="font-size:12px;color:var(--ink2);margin-bottom:14px">아래 배달앱에서 바로 검색하세요.</div>'
+    +'<div style="display:flex;flex-direction:column;gap:7px">'
+    +'<button class="btn btn-primary demo-link" data-app="배달의민족" style="justify-content:center;padding:11px;font-size:13px">🛵 배달의민족으로 연결</button>'
+    +'<button class="btn demo-link" data-app="요기요" style="justify-content:center;padding:11px;background:#f4c430;border-color:#e5b820;color:#333;font-size:13px">🟡 요기요로 연결</button>'
+    +'<button class="btn demo-link" data-app="쿠팡이츠" style="justify-content:center;padding:11px;background:#c00;border-color:#a00;color:#fff;font-size:13px">🟣 쿠팡이츠로 연결</button>'
+    +'</div><div style="margin-top:10px;font-size:10px;color:var(--ink3)">※ 데모 버전 — 실제 연동 시 해당 앱으로 이동합니다</div></div>';
+  openBSheet();
+  showToast('✅ "'+menuItem.name+'" 기록 저장!');
+}
+
+function shuffleDelivery(){
+  if(!lastDeliveryItems)return;
+  const pool=buildDeliveryRecs(12);
+  const topNames=new Set(lastDeliveryItems.map(x=>x.item.name));
+  const alt=pool.filter(x=>!topNames.has(x.item.name));
+  const base=alt.length>=2?alt:pool;
+  const next=[...base].sort(()=>Math.random()-.5).slice(0,3);
+  lastDeliveryItems=next;
+  renderDeliveryCards(next);
+  showToast('다른 후보로 바꿨어요!');
+}
+
+/* ──────────────────────────────────────────
+   외식 — 추천 엔진
+────────────────────────────────────────── */
+function buildDineoutStores(){
+  const s=session.slots;
+  const DIST_MAX={near:0.4,mid:0.8,far:999};
+  const maxDist=DIST_MAX[s.distance]??999;
+
+  let stores=DINE_DB.filter(st=>{
+    if(s.cat&&st.cat!==s.cat)return false;
+    if(s.distance!=='far'&&st.dist>maxDist)return false;
+    return true;
+  });
+
+  /* 맛집 우선 + 원정 OK → 15km+ 가게 먼저 */
+  if(s.priority==='best'&&s.distance==='far'){
+    const far15=stores.filter(st=>st.dist>=15);
+    if(far15.length)stores=far15;
+  }
+
+  if(stores.length===0)stores=[...DINE_DB].sort((a,b)=>a.dist-b.dist).slice(0,3);
+
+  const isBest=s.priority==='best';
+  return stores.map(st=>{
+    let sc=st.rating*10;
+    if(!isBest)sc+=Math.max(0,20-st.walk*2);
+    return{...st,_sc:sc};
+  }).sort((a,b)=>b._sc-a._sc).slice(0,3);
+}
+
+function showDineoutRecs(){
+  const stores=buildDineoutStores();
+  $('qRow').style.display='none';$('optsWrap').style.display='none';$('anytimeBar').style.display='none';
+  $('depthRow').innerHTML='';
+  (async()=>{try{await typeMsg('ai','주변 맛집을 찾았어요! 아래서 확인하세요 🚶');}catch(e){}})();
+  openBSheet();
+  $('bsheetTitle').textContent='주변 맛집 추천';
+  $('bsheetTabs').style.display='flex';
+  $('tabMenu').textContent='🏪 추천 가게';
+  $('tabStore').textContent='📍 상세 정보';
+  switchBTab('menu');
+  renderDineoutCards(stores);
+}
+
+function renderDineoutCards(stores){
+  const body=$('bsheetBody');body.innerHTML='';
+  const s=session.slots;
+  if(s.priority==='near')addRelaxNotice(body,'📍 거리 가까운 순으로 추천했어요.');
+  else if(s.priority==='best')addRelaxNotice(body,'⭐ 평점 높은 맛집 위주로 추천했어요.');
+
+  stores.forEach((st,idx)=>{
+    const card=document.createElement('div');card.className='dine-store';card.style.animationDelay=(idx*.08)+'s';
+    const isNear=st.walk<=6,isBest=st.rating>=4.6;
+    const badge=isNear?'<span class="dine-badge badge-near">📍 가까워요</span>':isBest?'<span class="dine-badge badge-best">⭐ 인기</span>':'';
+    const tags=(st.tags||[]).map(t=>'<span class="dine-tag">'+esc(t)+'</span>').join('');
+
+    card.innerHTML='<div class="dine-top"><div class="dine-name">'+esc(st.name)+'</div>'+badge+'</div>'
+      +'<div class="dine-desc">'+esc(st.desc)+'</div>'
+      +'<div class="dine-meta">'
+      +'<span class="dine-stat">⭐ <strong>'+st.rating+'</strong> ('+st.cnt.toLocaleString()+')</span>'
+      +'<span class="dine-stat">🚶 <strong>도보 '+st.walk+'분</strong> ('+st.dist+'km)</span>'
+      +'<span class="dine-stat">💰 '+esc(st.price)+'</span>'
+      +'</div>'
+      +'<div class="dine-tags">'+tags+'</div>'
+      +'<div class="rec-btns"><button class="btn btn-primary dine-decide-btn" style="flex:1;justify-content:center">📍 이 가게로 결정</button></div>';
+    card.querySelector('.dine-decide-btn').addEventListener('click',()=>decideDineout(st));
+    body.appendChild(card);
+  });
+}
+
+function decideDineout(store){
+  decidedStore=store;playSelect('decide');
+  $('qRow').style.display='none';$('optsWrap').style.display='none';$('anytimeBar').style.display='none';$('depthRow').innerHTML='';
+  (async()=>{try{await typeMsg('me','결정: '+store.name);await typeMsg('sys','"'+store.name+'" 가기로 했군요! 🚶 아래서 위치를 확인하세요.');}catch(e){}})();
+  try{const log=loadLog();log.unshift({name:store.name,when:new Date().toISOString(),mode:'dineout',cat:store.cat});saveLog(log);}catch(e){}
+  $('bsheetTitle').textContent=store.name;
+  switchBTab('store');
+  const tags=(store.tags||[]).map(t=>'<span class="dine-tag">'+esc(t)+'</span>').join('');
+  $('bsheetBody').innerHTML='<div style="padding:4px 0">'
+    +'<div class="det-name">'+esc(store.name)+'</div>'
+    +'<div class="det-sub">⭐ '+store.rating+' · '+store.cnt.toLocaleString()+'명 리뷰 · 도보 '+store.walk+'분</div>'
+    +'<div class="info-block">'
+    +'<div class="info-row"><span class="info-key">주소</span><span>'+esc(store.addr)+'</span></div>'
+    +'<div class="info-row"><span class="info-key">전화</span><span>'+esc(store.phone)+'</span></div>'
+    +'<div class="info-row"><span class="info-key">영업시간</span><span>'+esc(store.hours)+'</span></div>'
+    +'<div class="info-row"><span class="info-key">가격대</span><span>'+esc(store.price)+'</span></div>'
+    +'</div>'
+    +'<div class="dine-tags" style="margin-bottom:12px">'+tags+'</div>'
+    +'<div class="map-btns">'
+    +'<button class="map-btn tmap demo-link" data-app="티맵">🗺 티맵으로 길찾기</button>'
+    +'<button class="map-btn naver demo-link" data-app="네이버 지도" style="margin-top:6px">🗺 네이버 지도로 보기</button>'
+    +'</div>'
+    +'<div class="map-note">※ 데모 버전 — 실제 연동 시 지도 앱으로 이동합니다</div></div>';
+  openBSheet();
+  showToast('✅ "'+store.name+'" 기록 저장!');
+}
+
+/* ──────────────────────────────────────────
+   요리 — 재료 의도 바
+────────────────────────────────────────── */
+function renderIngIntentBar(){
+  const bar=$('ingIntentBar');bar.innerHTML='';
+  const lbl=document.createElement('span');lbl.className='ib-lbl';lbl.textContent='재료';bar.appendChild(lbl);
+  if(selectedIngs.size===0){
+    const e=document.createElement('span');e.className='ib-empty';e.textContent='아래서 재료를 골라주세요';bar.appendChild(e);
+    return;
+  }
+  [...selectedIngs].slice(0,10).forEach(name=>{
+    const chip=document.createElement('div');chip.className='ib-chip d1';chip.textContent=name;bar.appendChild(chip);
+  });
+  if(selectedIngs.size>10){
+    const more=document.createElement('span');more.className='ib-empty';more.textContent='외 '+(selectedIngs.size-10)+'개';bar.appendChild(more);
+  }
+}
+
+/* ──────────────────────────────────────────
+   요리 — 재료 선택 / 레시피 추천
+────────────────────────────────────────── */
+function buildIngPicker(){
+  selectedIngs=new Set();
+  const sec=$('ingSections');sec.innerHTML='';
+  ING_DB.forEach(({cat,label,items})=>{
+    const div=document.createElement('div');div.className='ing-section';
+    div.innerHTML='<div class="ing-cat-lbl">'+esc(cat)+'</div>'+(label?'<div class="ing-cat-sub">'+esc(label)+'</div>':'');
+    const chips=document.createElement('div');chips.className='ing-chips';
+    items.forEach(item=>{
+      const chip=document.createElement('button');chip.className='ing-chip';chip.textContent=item;
+      chip.addEventListener('click',()=>{
+        if(selectedIngs.has(item)){selectedIngs.delete(item);chip.classList.remove('on');}
+        else{selectedIngs.add(item);chip.classList.add('on');}
+        $('ingCnt').textContent=selectedIngs.size;
+        renderIngIntentBar(); /* ✅ 선택 즉시 상단 바 갱신 */
+        playSelect('choice');
+      });
+      chips.appendChild(chip);
+    });
+    div.appendChild(chips);sec.appendChild(div);
+  });
+  $('ingCnt').textContent='0';
+  renderIngIntentBar(); /* ✅ 초기화 시 상단 바도 초기화 */
+}
+
+function confirmIngredients(){
+  if(selectedIngs.size===0){showToast('재료를 하나 이상 선택해주세요');return;}
+  guardBusy('cookRec',async()=>{
+    const ings=[...selectedIngs];
+    const shortIng=ings.slice(0,4).join(', ')+(ings.length>4?' 외 '+(ings.length-4)+'가지':'');
+    renderCookDepth(1);
+    await typeMsg('me','재료: '+ings.join(', '));
+    showCookRecs(ings);
+  });
+}
+
+const MAIN_INGS=new Set(['돼지고기','소고기','닭고기','새우','오징어','참치캔','밥','라면','파스타','식빵','떡']);
+function cookScore(recipe,ings){
+  const set=new Set(ings);
+  const needMet=recipe.need.filter(n=>set.has(n)).length;
+  const needMiss=recipe.need.filter(n=>!set.has(n)).length;
+  const optMet=(recipe.opt||[]).filter(o=>set.has(o)).length;
+  // 메인 재료가 need에 포함된 레시피에 보너스
+  const mainBonus=recipe.need.some(n=>MAIN_INGS.has(n)&&set.has(n))?20:0;
+  return{needMet,needMiss,optMet,total:needMet*12+optMet*3+mainBonus};
+}
+
+function showCookRecs(ings){
+  /* 핵심 규칙:
+     - need[] 재료가 모두 선택 목록에 있어야 통과 (needMiss===0)
+     - opt[]는 있으면 보너스, 없어도 무관
+     - 결과 없으면 needMiss===1까지 완화해서 "1개 부족" 표시 */
+
+  const mainIngSet=new Set(ings);
+  const hasMain=ings.some(i=>MAIN_INGS.has(i));
+
+  // 메인 재료가 선택된 경우: need[]에 선택한 메인 재료가 포함된 레시피만
+  let scored=RECIPE_DB
+    .map(r=>{const s=cookScore(r,ings);return{recipe:r,...s};})
+    .filter(r=>{
+      if(r.needMiss!==0) return false;
+      if(hasMain){
+        // need[]에 선택한 메인 재료가 하나라도 있어야 함
+        return r.recipe.need.some(n=>MAIN_INGS.has(n)&&mainIngSet.has(n));
+      }
+      return true;
+    })
+    .sort((a,b)=>b.total-a.total).slice(0,3);
+
+  let relaxed=false;
+  if(scored.length===0){
+    // 완화: 메인 재료 조건 유지하되 needMiss 1 허용
+    scored=RECIPE_DB
+      .map(r=>{const s=cookScore(r,ings);return{recipe:r,...s};})
+      .filter(r=>{
+        if(r.needMiss!==1) return false;
+        if(hasMain) return r.recipe.need.some(n=>MAIN_INGS.has(n)&&mainIngSet.has(n));
+        return true;
+      })
+      .sort((a,b)=>b.total-a.total).slice(0,3);
+    relaxed=true;
+  }
+
+  if(scored.length===0){
+    (async()=>{await typeMsg('ai','선택한 재료만으로는 완성할 수 있는 요리가 없어요 😅\n재료를 더 추가해볼까요?');})();
+    renderCookDepth(0);
+    $('ingArea').style.display='flex';$('ingArea').style.flexDirection='column';
+    $('ingCnt').textContent=selectedIngs.size;
+    return;
+  }
+  const aiMsg=relaxed
+    ?scored.length+'가지 요리를 찾았어요! 🍳 (재료 1개씩 부족 — 아래에 표시)'
+    :scored.length+'가지 요리를 찾았어요! 🍳 선택한 재료로 바로 만들 수 있어요.';
+  (async()=>{try{await typeMsg('ai',aiMsg);}catch(e){}})();
+
+  openBSheet();
+  $('bsheetTitle').textContent='요리 추천 '+scored.length+'가지';
+  $('bsheetTabs').style.display='none';
+
+  const body=$('bsheetBody');body.innerHTML='';
+  if(relaxed)addRelaxNotice(body,'💡 선택한 재료만으로는 부족해서 재료 1개씩 필요한 요리를 포함했어요.');
+  const ingSet=new Set(ings);
+
+  scored.forEach(({recipe,needMet,needMiss,optMet},idx)=>{
+    const card=document.createElement('div');card.className='recipe';card.style.animationDelay=(idx*.08)+'s';
+    const needHtml=recipe.need.map(n=>'<span class="ring '+(ingSet.has(n)?'have':'need')+'">'+(ingSet.has(n)?'✓':'✗')+' '+esc(n)+'</span>').join('');
+    const optHtml=(recipe.opt||[]).filter(o=>ingSet.has(o)).map(o=>'<span class="ring opt">+ '+esc(o)+'</span>').join('');
+    const missHtml=needMiss>0?'<div class="recipe-miss">✗ 부족: '+recipe.need.filter(n=>!ingSet.has(n)).map(esc).join(', ')+'</div>':'';
+    const stepsHtml=recipe.steps.map((s,i)=>'<div class="rstep"><div class="rstep-num">'+(i+1)+'</div><div class="rstep-txt">'+esc(s)+'</div></div>').join('');
+
+    card.innerHTML='<div class="recipe-hdr"><span class="recipe-ico">'+recipe.icon+'</span>'
+      +'<div><div class="recipe-title">'+esc(recipe.name)+'</div>'
+      +'<div class="recipe-meta">⏱ '+esc(recipe.time)+' · '+esc(recipe.diff)+' · 필수재료 '+needMet+'/'+recipe.need.length+(optMet?' +'+optMet+'개':'')+'</div></div></div>'
+      +'<div style="font-size:11px;color:var(--ink2);margin-bottom:10px;line-height:1.5">'+esc(recipe.why)+'</div>'
+      +'<div class="recipe-sec">🧺 재료</div><div class="recipe-ings">'+needHtml+optHtml+'</div>'+missHtml
+      +'<div class="recipe-sec">👨‍🍳 레시피</div><div class="recipe-steps">'+stepsHtml+'</div>'
+      +'<div class="recipe-tip">💡 '+esc(recipe.tip)+'</div>'
+      +'<div class="recipe-sec" style="margin-top:12px">🔗 레시피 더 보기</div>'
+      +'<div style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px">'
+      +'<button class="btn btn-accent btn-sm demo-link" data-app="만개의레시피" style="justify-content:center">📖 만개의레시피에서 보기</button>'
+      +'<button class="btn btn-sm demo-link" data-app="유튜브 레시피" style="justify-content:center">▶ 유튜브에서 영상 보기</button>'
+      +'</div>'
+      +(needMiss>0?'<div class="recipe-miss" style="margin-top:6px">✗ 부족한 재료: '+recipe.need.filter(n=>!ingSet.has(n)).map(esc).join(', ')+'<span style="font-size:10px;color:var(--ink3);margin-left:4px">→ 아래 쇼핑몰에서 구매하세요</span></div>':'');
+    body.appendChild(card);
+  });
+
+  try{const log=loadLog();log.unshift({name:scored[0].recipe.name,when:new Date().toISOString(),mode:'cook',cat:'cook'});saveLog(log);}catch(e){}
+}
+
+/* ══════════════════════════════════════════
+   BOTTOM SHEET
+══════════════════════════════════════════ */
+function openBSheet(){
+  const el=$('bsheet');el.classList.add('open');el.style.height='62vh';
+  bsheetExpanded=true;$('bsheetBtn').textContent='접기 ↓';$('bsheetBtn').setAttribute('aria-expanded','true');
+  renderIntentTray();
+}
+function closeBSheet(){
+  $('bsheet').classList.remove('open');bsheetExpanded=false;
+  $('bsheetBtn').textContent='펼치기 ↑';$('bsheetBtn').setAttribute('aria-expanded','false');
+  $('bsheetIntentTray').style.display='none';
+}
+function toggleBSheet(){
+  if(bsheetExpanded){$('bsheet').style.height='46px';$('bsheetTabs').style.display='none';$('bsheetBtn').textContent='펼치기 ↑';bsheetExpanded=false;}
+  else{$('bsheet').style.height='62vh';$('bsheetTabs').style.display=appMode==='cook'?'none':'flex';$('bsheetBtn').textContent='접기 ↓';bsheetExpanded=true;}
+}
+function switchBTab(tab){
+  curBTab=tab;
+  $('tabMenu').classList.toggle('active',tab==='menu');$('tabMenu').setAttribute('aria-selected',String(tab==='menu'));
+  $('tabStore').classList.toggle('active',tab==='store');$('tabStore').setAttribute('aria-selected',String(tab==='store'));
+}
+
+(()=>{
+  let _ty=0,_mv=false;
+  $('bsheetToggle').addEventListener('touchstart',e=>{_ty=e.touches[0].clientY;_mv=false;},{passive:true});
+  $('bsheetToggle').addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-_ty)>6)_mv=true;},{passive:true});
+  $('bsheetToggle').addEventListener('touchend',()=>{if(!_mv)toggleBSheet();});
+  $('bsheetToggle').addEventListener('click',e=>{if(e.target.id==='bsheetBtn')return;toggleBSheet();});
+  $('bsheetToggle').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleBSheet();}});
+})();
+
+function addRelaxNotice(body,msg){
+  const d=document.createElement('div');d.className='relax-notice';d.textContent=msg;body.appendChild(d);
+}
+
+/* ══════════════════════════════════════════
+   HIST OVERLAY
+══════════════════════════════════════════ */
+function showHist(){
+  const log=loadLog();const body=$('histBody');body.innerHTML='';
+  if(!log.length){body.innerHTML='<div class="sheet-empty">아직 결정 기록이 없어요</div>';$('histOverlay').classList.remove('hidden');return;}
+  const KST=d=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(d);
+  log.forEach(l=>{
+    const item=document.createElement('div');item.className='hist-item';
+    const ico=l.mode==='cook'?'🍳':l.mode==='dineout'?'🚶':'🛵';
+    item.innerHTML='<span class="hist-ico">'+ico+'</span><div><div class="hist-name">'+esc(l.name)+'</div><div class="hist-meta">'+KST(new Date(l.when))+'</div></div>';
+    body.appendChild(item);
+  });
+  $('histOverlay').classList.remove('hidden');
+}
+
+/* ══════════════════════════════════════════
+   BSHEET 의도 트레이 — 결과 화면에서 확정 의도 표시 + 수정
+══════════════════════════════════════════ */
+function renderIntentTray(){
+  const tray=$('bsheetIntentTray');
+  const chips=$('bitChips');chips.innerHTML='';
+
+  if(!curFlow||appMode==='cook'){tray.style.display='none';return;}
+
+  const vis=session.displayHistory.filter(h=>h.valStr&&h.source!=='ui-action');
+  if(!vis.length){tray.style.display='none';return;}
+
+  tray.style.display='flex';
+  vis.forEach(h=>{
+    const c=document.createElement('span');c.className='bit-chip';
+    c.textContent=h.depthName+': '+h.valStr;
+    /* ✅ 클릭 시 해당 단계로 점프 */
+    if(h.historyIdx!=null){
+      c.style.cursor='pointer';
+      c.title='눌러서 여기까지 되돌리기';
+      c.addEventListener('click',()=>{
+        closeBSheet();
+        jumpToIdx(h.historyIdx);
+      });
+    }
+    chips.appendChild(c);
+  });
+}
+
+/* ══════════════════════════════════════════
+   수정 모드 진입 — bsheet 닫고 선택 화면 복귀
+══════════════════════════════════════════ */
+function enterEditMode(){
+  /* 마지막 history 기준으로 다음 질문 노드로 돌아감 */
+  closeBSheet();
+  if(!curFlow)return;
+
+  if(session.history.length===0){
+    showNode(curFlow.entry);
+    showToast('처음 질문으로 돌아갔어요');
+    return;
+  }
+
+  /* 어느 노드로 돌아갈지: 마지막 선택의 "다음" 노드 */
+  const last=session.history[session.history.length-1];
+  const node=curFlow.nodes[last.nodeId];
+  const ch=node?.choices.find(c=>c.id===last.choiceId);
+
+  if(ch?.next&&curFlow.nodes[ch.next]){
+    showNode(ch.next);
+    showToast('✎ 다음 항목을 수정할 수 있어요');
+  } else {
+    /* 마지막 노드에 있었으면 한 단계 전으로 */
+    if(session.history.length>1){
+      const prev=session.history[session.history.length-2];
+      const prevNode=curFlow.nodes[prev.nodeId];
+      const prevCh=prevNode?.choices.find(c=>c.id===prev.choiceId);
+      if(prevCh?.next&&curFlow.nodes[prevCh.next]){
+        showNode(prevCh.next);showToast('✎ 수정 모드 — 다시 선택하세요');return;
+      }
+    }
+    showNode(curFlow.entry);showToast('✎ 처음부터 다시 선택하세요');
+  }
+}
+
+$('bitEditBtn').addEventListener('click',enterEditMode);
+/* 중간선택 다이얼로그 버튼 */
+$('jumpKeep').addEventListener('click',()=>{
+  if(_pendingJump)_doJump(_pendingJump.idx,true);
+});
+$('jumpReset').addEventListener('click',()=>{
+  if(_pendingJump)_doJump(_pendingJump.idx,false);
+});
+$('jumpCancel').addEventListener('click',()=>{
+  _pendingJump=null;
+  $('jumpDialog').style.display='none';
+  showToast('취소했어요');
+});
+
+$('modeDelivery').addEventListener('click',()=>{playSelect('choice');startMode('delivery');});
+$('modeCook').addEventListener('click',()=>{playSelect('choice');startMode('cook');});
+$('modeDineout').addEventListener('click',()=>{playSelect('choice');startMode('dineout');});
+['modeDelivery','modeCook','modeDineout'].forEach(id=>{
+  $(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$(id).click();}});
+});
+
+/* 랜딩 → 음식 도메인 진입 */
+$('landingEat').addEventListener('click',()=>{
+  playSelect('choice');
+  const ts=getTimeSlot();
+  $('chat').innerHTML=`<div class="msg ai"><div class="av">AI</div><div class="bubble">${ts.emoji} ${ts.label}이군요! 오늘 뭐 드실지 같이 결정해볼까요?</div></div>`;
+  showPanel('mode');
+  renderPresets();
+  renderAssetBar();
+});
+
+$('ingConfirm').addEventListener('click',()=>confirmIngredients());
+
+/* 질문 새로고침 — 선택지만 섞기 */
+$('btnRefreshOpts').addEventListener('click',()=>{
+  if(busy||!session.currentNodeId||!curFlow)return;
+  const node=curFlow.nodes[session.currentNodeId];
+  if(!node)return;
+  const choices=typeof node.choices==='function'?node.choices(session.slots):node.choices;
+  const optsEl=$('opts');optsEl.innerHTML='';
+  /* 순서 섞기 (any 제외) */
+  const pool=choices.filter(c=>c.id!=='any');
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  const final=node.mustAsk?pool:[...pool,...choices.filter(c=>c.id==='any')];
+  final.forEach((ch,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt ol'+(node.depth%5)+(ch.id==='any'?' opt-any':'');
+    btn.style.animationDelay=(i*.04)+'s';
+    btn.innerHTML='<span class="opt-ico">'+ch.icon+'</span>'
+      +'<span class="opt-bd"><span class="opt-title">'+esc(ch.title)+'</span>'+(ch.desc?'<span class="opt-desc">'+esc(ch.desc)+'</span>':'')+'</span>'
+      +'<span class="opt-arr">›</span>';
+    btn.addEventListener('click',()=>{playSelect('choice');guardBusy('choice',()=>applyChoice(session.currentNodeId,ch));});
+    optsEl.appendChild(btn);
+  });
+  showToast('🔄 선택지를 새로 보여드렸어요');
+});
+
+$('btnAny').addEventListener('click',()=>doAnytime());
+
+$('btnBack').addEventListener('click',()=>{
+  if(busy)return;
+  /* mode 선택 화면에서 뒤로 → 랜딩으로 */
+  if($('modeArea').style.display!=='none'&&!appMode){doReset();showToast('처음으로 돌아왔어요 ↺');return;}
+  if(appMode==='cook'){doReset();showToast('처음으로 돌아왔어요 ↺');return;}
+  if(session.history.length>0){
+    session.history.pop();
+    session.slots=Object.assign({},...session.history.map(h=>h.patch||{}));
+    rebuildDH();closeBSheet();
+    if(session.history.length>0){
+      const last=session.history[session.history.length-1];
+      const node=curFlow.nodes[last.nodeId];
+      const ch=node?.choices.find(c=>c.id===last.choiceId);
+      if(ch?.next&&curFlow.nodes[ch.next]){showNode(ch.next);return;}
+    }
+    showNode(curFlow.entry);
+  }else{
+    closeBSheet();doReset();
+  }
+});
+
+$('btnReset').addEventListener('click',()=>{doReset();showToast('처음으로 돌아왔어요 ↺');});
+
+$('bsBtnShuffle').addEventListener('click',()=>{
+  if(appMode==='delivery')shuffleDelivery();
+  else showToast('다시 뽑기는 배달 모드에서만 가능해요');
+});
+$('bsBtnSave').addEventListener('click',()=>{
+  /* 현재 결정된 메뉴/가게가 이미 로그에 저장됨 — 프리셋으로 쓸 수 있음을 안내 */
+  const log=loadLog();
+  if(!log.length){showToast('아직 결정 기록이 없어요');return;}
+  showToast('✅ 패턴 저장됨 — 다음에 첫 화면에서 바로 불러올 수 있어요');
+});
+
+$('tabMenu').addEventListener('click',()=>{
+  switchBTab('menu');
+  if(appMode==='delivery'&&lastDeliveryItems)renderDeliveryCards(lastDeliveryItems);
+  else if(appMode==='dineout')renderDineoutCards(buildDineoutStores());
+});
+
+$('tabStore').addEventListener('click',()=>{
+  switchBTab('store');
+  if(appMode==='delivery'){
+    if(decidedMenu){return;} /* ✅ 결정 후엔 decideDelivery가 이미 렌더 */
+    $('bsheetBody').innerHTML=
+      '<div style="padding:14px 4px">'
+      +'<div style="font-size:14px;font-weight:800;margin-bottom:8px">주문하기</div>'
+      +'<div style="font-size:12px;color:var(--ink2);line-height:1.8">'
+      +'추천 메뉴 탭에서 원하는 메뉴를 <strong>✓ 이걸로 주문하기</strong> 하면<br>'
+      +'배달앱 연결 버튼이 여기에 표시됩니다.'
+      +'</div>'
+      +'<div style="margin-top:14px;padding:10px;border-radius:var(--r-sm);background:var(--acc-lt);border:1px solid var(--acc-bd);font-size:11px;color:var(--accent)">'
+      +'← 추천 메뉴 탭으로 이동해 메뉴를 결정해주세요'
+      +'</div></div>';
+    return;
+  }
+  if(appMode==='dineout'){
+    if(decidedStore){return;} /* 결정 후엔 decideDineout이 이미 렌더 */
+    $('bsheetBody').innerHTML=
+      '<div style="padding:14px 4px">'
+      +'<div style="font-size:14px;font-weight:800;margin-bottom:8px">상세 정보</div>'
+      +'<div style="font-size:12px;color:var(--ink2);line-height:1.8">'
+      +'추천 가게 탭에서 원하는 가게를 <strong>📍 이 가게로 결정</strong> 하면<br>'
+      +'주소·영업시간·티맵 길찾기 버튼이 여기에 표시됩니다.'
+      +'</div>'
+      +'<div style="margin-top:14px;padding:10px;border-radius:var(--r-sm);background:var(--acc-lt);border:1px solid var(--acc-bd);font-size:11px;color:var(--accent)">'
+      +'← 추천 가게 탭으로 이동해 가게를 결정해주세요'
+      +'</div></div>';
+    return;
+  }
+});
+
+let _moreOpen=false;
+function closeMore(){$('moreMenu').style.display='none';_moreOpen=false;$('btnMore').setAttribute('aria-expanded','false');}
+$('btnMore').addEventListener('click',e=>{
+  e.stopPropagation();_moreOpen=!_moreOpen;
+  $('moreMenu').style.display=_moreOpen?'block':'none';
+  $('btnMore').setAttribute('aria-expanded',String(_moreOpen));
+});
+$('moreToHist').addEventListener('click',()=>{closeMore();showHist();});
+$('moreClose').addEventListener('click',closeMore);
+document.addEventListener('click',e=>{
+  if(!$('moreMenu').contains(e.target)&&e.target!==$('btnMore'))closeMore();
+  const dl=e.target.closest('.demo-link');
+  if(dl)showToast('실제 연동 시 '+(dl.dataset.app||'앱')+'으로 이동합니다');
+});
+$('histClose').addEventListener('click',()=>$('histOverlay').classList.add('hidden'));
+$('histOverlay').addEventListener('click',e=>{if(e.target===$('histOverlay'))$('histOverlay').classList.add('hidden');});
+
+/* ── INIT ── */
+doReset();
+
+/* 채팅 입력창 */
+function handleChatInput(){
+  const val=$('chatInput').value.trim();
+  if(!val)return;
+  $('chatInput').value='';
+  guardBusy('chatInput',async()=>{
+    await typeMsg('me',val);
+    await typeMsg('ai','지금은 선택 버튼으로 의도를 좁혀주세요 😊 직접 입력 연동은 준비 중이에요.');
+  });
+}
+$('chatSend').addEventListener('click',handleChatInput);
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')handleChatInput();});
+
+</script>
+</body>
+</html>
